@@ -703,7 +703,7 @@ gum style --border normal --padding "1 2" \
   "• $(sigmaos-i18n update.cannotStop)" \
   "• $(sigmaos-i18n update.connectPower)" \
   "" \
-  "$(sigmaos-i18n update.whatsNew "https://github.com/omacom/sigmaos/releases/latest")"
+  "$(sigmaos-i18n update.whatsNew "https://github.com/omacom/omarchy/releases/latest")"
 
 echo
 

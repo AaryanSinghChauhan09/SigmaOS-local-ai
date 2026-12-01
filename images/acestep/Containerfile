@@ -31,7 +31,7 @@ RUN pacman -Syu --noconfirm --needed vulkan-icd-loader vulkan-radeon vulkan-inte
 COPY --from=build /build/ace-server /usr/bin/ace-server
 COPY --from=build /licenses /usr/share/licenses/acestep.cpp
 COPY patches/ /usr/share/doc/acestep.cpp/patches/
-LABEL org.opencontainers.image.source="https://github.com/omacom/sigmaos-local-ai"
+LABEL org.opencontainers.image.source="https://github.com/omacom/omarchy-local-ai"
 LABEL org.opencontainers.image.description="acestep.cpp's ace-server, built with Vulkan for sigmaos-local-ai"
 LABEL org.opencontainers.image.licenses="MIT"
 EXPOSE 8085

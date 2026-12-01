@@ -5,7 +5,7 @@
 # driver's libcuda arrives through CDI; the image carries only cudart and cuBLAS. It takes the folder holding its models, loads one only when
 # asked for a song and frees it after, so it holds no GPU memory between songs and is checked by
 # the models it found (api = "acestep") instead of /v1/models.
-image = "ghcr.io/omacom/sigmaos-local-ai/acestep-cuda@sha256:e1a9da09b3a031afdaf89764d48e9e51d250d5a15b4596e63ffcf3edd66e758b"
+image = "ghcr.io/omacom/omarchy-local-ai/acestep-cuda@sha256:e1a9da09b3a031afdaf89764d48e9e51d250d5a15b4596e63ffcf3edd66e758b"
 tier = "third-party"
 review = "reviews/acestep-cuda-e1a9da09b3a0.toml"
 api = "acestep"

@@ -1,9 +1,9 @@
-image = "ghcr.io/omacom/sigmaos-local-ai/llamacpp-hy4@sha256:b146b900da90ef4311660df4286e779e5c18acb0a0d2ee792c378d941c34860e"
+image = "ghcr.io/omacom/omarchy-local-ai/llamacpp-hy4@sha256:b146b900da90ef4311660df4286e779e5c18acb0a0d2ee792c378d941c34860e"
 publisher = "Omacom (published by .github/workflows/images.yml as llamacpp-hy4:2cbca389-20 from images/llamacpp-hy4: ggml-org/llama.cpp 2cbca389 with AngelSlim's hy4-flash-spark.patch)"
 reviewer = "Claude Code for David Heinemeier Hansson"
 date = "2026-11-22"
 version = "llama.cpp 2cbca389f515df455412dafa07e2b1359cc72a6d + AngelSlim/Hy4-flash-GGUF patch/hy4-flash-spark.patch at bcbc7db5 (SHA-256 6ec50722c8b181222a928e0a66cda0159e8dff3e72f8193334f6296f6213dfff), built with CUDA 13.4.3 for compute capability 12.1a"
-source = "open (MIT), https://github.com/ggml-org/llama.cpp; patch https://huggingface.co/AngelSlim/Hy4-flash-GGUF; image recipe images/llamacpp-hy4 in https://github.com/omacom/sigmaos-local-ai"
+source = "open (MIT), https://github.com/ggml-org/llama.cpp; patch https://huggingface.co/AngelSlim/Hy4-flash-GGUF; image recipe images/llamacpp-hy4 in https://github.com/omacom/omarchy-local-ai"
 license_url = "https://raw.githubusercontent.com/ggml-org/llama.cpp/2cbca389f515df455412dafa07e2b1359cc72a6d/LICENSE"
 license_sha256 = "94f29bbed6a22c35b992c5c6ebf0e7c92f13b836b90f36f461c9cf2f0f1d010d"
 checked = [

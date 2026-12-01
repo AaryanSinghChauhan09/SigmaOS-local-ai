@@ -1,6 +1,6 @@
 """Local models for SigmaOS agents: recipes from the packaged catalog, run as Podman Quadlet units.
 
-The catalog (omacom/sigmaos-local-ai) chooses what runs: recipes, runtime definitions and the
+The catalog (omacom/omarchy-local-ai) chooses what runs: recipes, runtime definitions and the
 per-machine recommendation in best.toml. This module owns the boundary every choice runs inside:
 an internal network with no egress, a read-only root, dropped capabilities, allowlisted devices
 and limits, the key as a Podman secret, typed unit generation, and post-start checks that the
@@ -57,7 +57,7 @@ REBOOT_FOR_GPU_MEMORY = "Reboot to raise the GPU memory limit"
 # VRAM of its own, so that is all it can use; use raises the cap to all of RAM but the desktop's
 # reserve, through a kernel parameter in this drop-in that applies at the next boot.
 # The same drop-in SigmaOS writes on AMD and Intel machines (sigmaos-apply-gpu-memory; before
-# omacom/sigmaos#19765, sigmaos-apply-amd-gpu-memory), named from when only AMD got it, so a raise
+# omacom/omarchy#19765, sigmaos-apply-amd-gpu-memory), named from when only AMD got it, so a raise
 # already waiting is found whichever wrote it.
 GPU_MEMORY_DROP_IN = "/etc/limine-entry-tool.d/amd-gpu-memory.conf"
 TTM_PAGES_LIMIT = "/sys/module/ttm/parameters/pages_limit"

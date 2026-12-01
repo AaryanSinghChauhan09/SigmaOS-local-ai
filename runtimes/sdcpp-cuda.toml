@@ -2,7 +2,7 @@
 # unified-memory ARM machines (GB10, N1x). The same commit and patches as sdcpp, from
 # images/sdcpp-cuda: the key from SD_API_KEY and a clean stop on SIGTERM.
 # The driver's libcuda arrives through CDI; the image carries only cudart and cuBLAS.
-image = "ghcr.io/omacom/sigmaos-local-ai/sdcpp-cuda@sha256:946494cb833b513f10916867779f2f3833b37b8eb5bc7f68a5fb486e64777274"
+image = "ghcr.io/omacom/omarchy-local-ai/sdcpp-cuda@sha256:946494cb833b513f10916867779f2f3833b37b8eb5bc7f68a5fb486e64777274"
 tier = "third-party"
 review = "reviews/sdcpp-cuda-946494cb833b.toml"
 api = "sdcpp"
