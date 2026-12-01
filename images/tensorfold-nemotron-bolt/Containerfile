@@ -1,5 +1,5 @@
 # Nemotron 3.5 Bolt 74B-A9B on one DGX Spark: TensorFold's native Zig engine with the libbolt family, as
-# runtimes/tensorfold-bolt.toml runs it, published as ghcr.io/omacom/omarchy-local-ai/tensorfold-nemotron-bolt.
+# runtimes/tensorfold-bolt.toml runs it, published as ghcr.io/omacom/sigmaos-local-ai/tensorfold-nemotron-bolt.
 # The inline Dockerfile of omacom/tensorfold-nemotron-bolt's scripts/prepare.sh (a fork of MiaAI-Lab's
 # Nemotron-3.5-Bolt-TensorFold-DGX-Spark), taking its patches and engine sources from BOLT_REF:
 #   podman build -t tensorfold-nemotron-bolt images/tensorfold-nemotron-bolt     (on an aarch64 machine)

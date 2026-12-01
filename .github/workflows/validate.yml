@@ -15,6 +15,6 @@ jobs:
         with:
           python-version: "3.13"
       - name: Validate schema, trust-model rules, artifacts and licenses
-        run: ./omarchy-local-ai validate . --online
+        run: ./sigmaos-local-ai validate . --online
       - name: Test engine
         run: ./tests/engine-test.sh

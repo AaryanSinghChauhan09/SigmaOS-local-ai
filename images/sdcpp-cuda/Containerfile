@@ -1,5 +1,5 @@
 # stable-diffusion.cpp's sd-server, built with CUDA for NVIDIA's unified-memory
-# ARM machines (GB10, N1x), as omarchy-local-ai runs it. Built from
+# ARM machines (GB10, N1x), as sigmaos-local-ai runs it. Built from
 # leejet/stable-diffusion.cpp at the same pinned commit and with the same
 # patches as the Vulkan image. The driver's libcuda arrives through CDI; the
 # image carries only the CUDA runtime libraries sd-server links, which NVIDIA's
@@ -50,8 +50,8 @@ RUN ldconfig
 COPY --from=build /build/bin/sd-server /usr/bin/sd-server
 COPY --from=build /licenses /usr/share/licenses/stable-diffusion.cpp
 COPY patches/ /usr/share/doc/stable-diffusion.cpp/patches/
-LABEL org.opencontainers.image.source="https://github.com/omacom/omarchy-local-ai"
-LABEL org.opencontainers.image.description="stable-diffusion.cpp's sd-server, built with CUDA for omarchy-local-ai"
+LABEL org.opencontainers.image.source="https://github.com/omacom/sigmaos-local-ai"
+LABEL org.opencontainers.image.description="stable-diffusion.cpp's sd-server, built with CUDA for sigmaos-local-ai"
 LABEL org.opencontainers.image.licenses="MIT"
 EXPOSE 1234
 CMD ["sd-server", "--listen-ip", "0.0.0.0", "--listen-port", "1234"]

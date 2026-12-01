@@ -1,4 +1,4 @@
-image = "ghcr.io/omacom/omarchy-local-ai/acestep@sha256:93d2296c887c1973cde30944be7ea70dee11ed85942f255229c01e8aa50c69e4"
+image = "ghcr.io/omacom/sigmaos-local-ai/acestep@sha256:93d2296c887c1973cde30944be7ea70dee11ed85942f255229c01e8aa50c69e4"
 publisher = "Omacom (built from images/acestep by this repository's workflow: ServeurpersoCom/acestep.cpp 973517be with one patch)"
 reviewer = "Claude Code for David Heinemeier Hansson"
 date = "2026-11-20"

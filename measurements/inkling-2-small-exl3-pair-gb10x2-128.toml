@@ -11,7 +11,7 @@ platform = "aarch64-gb10"
 gpu = "nvidia-gb10-pair"
 ram_class = 128
 system = "NVIDIA NVIDIA_DGX_Spark"
-kernel = "7.3.0-72-omarchy"
+kernel = "7.3.0-72-sigmaos"
 cpu = "Cortex-X925 + Cortex-A725"
 gpu_driver = "615.78.08"
 

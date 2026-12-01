@@ -4,7 +4,7 @@
 # (NCCL's IB transport, plus the engine's own RoCE all-gather path in zig/src/cuda/roce.zig). That path dlopens
 # libibverbs at run time, so the runtime stage carries rdma-core and the mlx5 provider.
 #
-# MiaAI-Lab's GLM-5.3-Flash-DGX-Sparks-1104 docker/Dockerfile for omarchy-local-ai's paired-Spark runtime
+# MiaAI-Lab's GLM-5.3-Flash-DGX-Sparks-1104 docker/Dockerfile for sigmaos-local-ai's paired-Spark runtime
 # tensorfold-glm53-pair, with its pins as defaults, building the recipe's engine patches at RECIPE_REF:
 #   podman build --format docker -t tensorfold-glm53 images/tensorfold-glm53     (on an aarch64 machine: ZIG_CPU targets the GB10's Cortex-X925 wherever it builds;
 #   --format docker keeps the Bash SHELL in the image config, as the published image has it)
@@ -100,7 +100,7 @@ RUN git init -q /src/recipe && cd /src/recipe && git remote add origin "${RECIPE
  && git fetch -q --depth 1 origin "${RECIPE_REF}" && git checkout -q --detach FETCH_HEAD \
  && test "$(git rev-parse HEAD)" = "${RECIPE_REF}" \
  && git apply /opt/effort-line.patch \
- && install -D -m 0644 templates/glm-5.3-flash-vision.jinja /opt/omarchy/chat_template.jinja \
+ && install -D -m 0644 templates/glm-5.3-flash-vision.jinja /opt/sigmaos/chat_template.jinja \
  && mkdir -p /opt/tf-patches && cp -r patches/engine /opt/tf-patches/ \
  && rm -rf /src/recipe
 RUN shopt -s nullglob \
@@ -249,9 +249,9 @@ LABEL tf.patches="${PATCHES_HASH}" \
       tf.repo="${TF_REPO}" \
       tf.sm="${SM}" \
       tf.zig="${ZIG_VERSION}"
-# omarchy-local-ai: the recipe's vision chat template with its effort line set from reasoning_effort (the rewrite its
+# sigmaos-local-ai: the recipe's vision chat template with its effort line set from reasoning_effort (the rewrite its
 # start.sh makes at every start, made once), and HOME on the writable rank folder the engine caches in.
-COPY --from=build /opt/omarchy/chat_template.jinja /opt/omarchy/chat_template.jinja
+COPY --from=build /opt/sigmaos/chat_template.jinja /opt/sigmaos/chat_template.jinja
 ENV HOME=/state TENSORFOLD_NO_UPDATE_CHECK=1 HF_HUB_OFFLINE=1
 WORKDIR /tmp
 CMD ["tensorfold-native", "--help"]

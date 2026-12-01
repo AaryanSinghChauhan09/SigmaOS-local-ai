@@ -1,5 +1,5 @@
 # stable-diffusion.cpp's sd-server, built with Vulkan for AMD and Intel GPUs, as
-# omarchy-local-ai runs it. Built from leejet/stable-diffusion.cpp at a pinned
+# sigmaos-local-ai runs it. Built from leejet/stable-diffusion.cpp at a pinned
 # commit with the patches in patches/, which are open as upstream pull
 # requests: an API key (--api-key-file, SD_API_KEY) and a clean stop on
 # SIGTERM. Everything is from Arch Linux's packages at the pinned base.
@@ -33,8 +33,8 @@ RUN pacman -Syu --noconfirm --needed vulkan-icd-loader vulkan-radeon vulkan-inte
 COPY --from=build /build/bin/sd-server /usr/bin/sd-server
 COPY --from=build /licenses /usr/share/licenses/stable-diffusion.cpp
 COPY patches/ /usr/share/doc/stable-diffusion.cpp/patches/
-LABEL org.opencontainers.image.source="https://github.com/omacom/omarchy-local-ai"
-LABEL org.opencontainers.image.description="stable-diffusion.cpp's sd-server, built with Vulkan for omarchy-local-ai"
+LABEL org.opencontainers.image.source="https://github.com/omacom/sigmaos-local-ai"
+LABEL org.opencontainers.image.description="stable-diffusion.cpp's sd-server, built with Vulkan for sigmaos-local-ai"
 LABEL org.opencontainers.image.licenses="MIT"
 EXPOSE 1234
 CMD ["sd-server", "--listen-ip", "0.0.0.0", "--listen-port", "1234"]

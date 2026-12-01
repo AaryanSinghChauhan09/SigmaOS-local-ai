@@ -5,7 +5,7 @@
 #   dsv41_token_map.json    Engram's token map, from the checkpoint's tokenizer
 #   model/                  (rank 0) the folder it serves: the checkpoint linked, with the recipe's chat template
 #   rank-cache/             this rank's weight file (rank<R>of<W>-<index hash>.bin, ~106 GB at TP=2)
-# omarchy-local-ai runs it once per rank and file set: /models holds model/ (the checkpoint) and engram/ (the base
+# sigmaos-local-ai runs it once per rank and file set: /models holds model/ (the checkpoint) and engram/ (the base
 # model's Engram shards), read-only. Safe to re-run: finished steps are kept.
 #   prepare <rank> <world>
 set -euo pipefail
@@ -41,7 +41,7 @@ if [[ "$rank" == 0 ]]; then
   rm -rf "$out/model.new" && mkdir -p "$out/model.new"
   for f in "$model"/*; do ln -s "$f" "$out/model.new/"; done
   rm -f "$out/model.new/chat_template.jinja"
-  cp /opt/omarchy/chat_template.jinja "$out/model.new/chat_template.jinja"
+  cp /opt/sigmaos/chat_template.jinja "$out/model.new/chat_template.jinja"
   rm -rf "$out/model" && mv "$out/model.new" "$out/model"
 fi
 

@@ -1,6 +1,6 @@
-"""Local models for Omarchy agents: recipes from the packaged catalog, run as Podman Quadlet units.
+"""Local models for SigmaOS agents: recipes from the packaged catalog, run as Podman Quadlet units.
 
-The catalog (omacom/omarchy-local-ai) chooses what runs: recipes, runtime definitions and the
+The catalog (omacom/sigmaos-local-ai) chooses what runs: recipes, runtime definitions and the
 per-machine recommendation in best.toml. This module owns the boundary every choice runs inside:
 an internal network with no egress, a read-only root, dropped capabilities, allowlisted devices
 and limits, the key as a Podman secret, typed unit generation, and post-start checks that the
@@ -39,15 +39,15 @@ import urllib.request
 
 SCHEMA = 1
 BASE_PORT = 11435
-UNIT_PREFIX = "omarchy-agent-local-model-"
-NETWORK_UNIT = "omarchy-agent-local.network"
-NETWORK_NAME = "omarchy-agent-local"
-SECRET = "omarchy-agent-local-key"
-KEY_ENV = "OMARCHY_LOCAL_KEY"
-KEY_PLACEHOLDER = "@OMARCHY_LOCAL_KEY@"
+UNIT_PREFIX = "sigmaos-agent-local-model-"
+NETWORK_UNIT = "sigmaos-agent-local.network"
+NETWORK_NAME = "sigmaos-agent-local"
+SECRET = "sigmaos-agent-local-key"
+KEY_ENV = "SIGMAOS_LOCAL_KEY"
+KEY_PLACEHOLDER = "@SIGMAOS_LOCAL_KEY@"
 RESERVE_GIB = 8
 # This engine's own entry script, which the units and detached setups it writes run by path.
-ENGINE = os.path.join(os.path.dirname(os.path.realpath(__file__)), "omarchy-local-ai")
+ENGINE = os.path.join(os.path.dirname(os.path.realpath(__file__)), "sigmaos-local-ai")
 # How often a setup rewrites its progress for the panel, and the window its speed is averaged over.
 PROGRESS_PUBLISH_SECONDS = 0.5
 PROGRESS_WINDOW_SECONDS = 4
@@ -56,8 +56,8 @@ REBOOT_FOR_GPU_MEMORY = "Reboot to raise the GPU memory limit"
 # The kernel lets a GPU map at most half of RAM. A unified-memory AMD or Intel GPU has next to no
 # VRAM of its own, so that is all it can use; use raises the cap to all of RAM but the desktop's
 # reserve, through a kernel parameter in this drop-in that applies at the next boot.
-# The same drop-in Omarchy writes on AMD and Intel machines (omarchy-apply-gpu-memory; before
-# omacom/omarchy#19765, omarchy-apply-amd-gpu-memory), named from when only AMD got it, so a raise
+# The same drop-in SigmaOS writes on AMD and Intel machines (sigmaos-apply-gpu-memory; before
+# omacom/sigmaos#19765, sigmaos-apply-amd-gpu-memory), named from when only AMD got it, so a raise
 # already waiting is found whichever wrote it.
 GPU_MEMORY_DROP_IN = "/etc/limine-entry-tool.d/amd-gpu-memory.conf"
 TTM_PAGES_LIMIT = "/sys/module/ttm/parameters/pages_limit"
@@ -171,15 +171,15 @@ def home():
 
 
 def state_dir():
-  return os.path.join(home(), ".local", "state", "omarchy", "agent-local")
+  return os.path.join(home(), ".local", "state", "sigmaos", "agent-local")
 
 
 def data_dir():
-  return os.path.join(home(), ".local", "share", "omarchy", "agent-local")
+  return os.path.join(home(), ".local", "share", "sigmaos", "agent-local")
 
 
 def config_dir():
-  return os.path.join(home(), ".config", "omarchy", "agent-local")
+  return os.path.join(home(), ".config", "sigmaos", "agent-local")
 
 
 def quadlet_dir():
@@ -249,7 +249,7 @@ def meminfo():
 
 def platform_name():
   try:
-    return subprocess.run(["omarchy-hw-platform"], capture_output=True, text=True, timeout=10).stdout.strip() or "x86"
+    return subprocess.run(["sigmaos-hw-platform"], capture_output=True, text=True, timeout=10).stdout.strip() or "x86"
   except (OSError, subprocess.SubprocessError):
     return "x86"
 
@@ -356,7 +356,7 @@ def gpu_short_error(variant, gpu):
   if gpu_memory_pending(variant, gpu):
     return LocalError(f"the GPU addresses {gpu['memory_gib']:.0f} GiB and the model needs {variant['peak_gpu_gib']:g}, until a reboot raises its memory limit",
                       short=REBOOT_FOR_GPU_MEMORY)
-  hint = "; omarchy models use raises its memory limit" if variant["peak_gpu_gib"] <= gpu.get("max_memory_gib", gpu["memory_gib"]) else ""
+  hint = "; sigmaos models use raises its memory limit" if variant["peak_gpu_gib"] <= gpu.get("max_memory_gib", gpu["memory_gib"]) else ""
   return LocalError(f"the GPU addresses {gpu['memory_gib']:.0f} GiB and the model needs {variant['peak_gpu_gib']:g}{hint}", short=GPU_TOO_SMALL)
 
 
@@ -376,7 +376,7 @@ def raise_gpu_memory(variant, gpu, detach=False):
     raise LocalError(f"The model needs {variant['peak_gpu_gib']:g} GiB of GPU-addressable memory and the kernel lets this GPU map {gpu['memory_gib']:.0f}. "
                      f"Add ttm.pages_limit={pages} to the kernel command line and reboot.")
   say(f"Raising the GPU memory limit to {gib(pages * os.sysconf('SC_PAGE_SIZE')):.0f} GiB from the next boot, which rebuilds the boot image")
-  argv = ["pkexec" if detach else "sudo", "/usr/bin/bash", "-c", GPU_MEMORY_SCRIPT, "omarchy-local-ai", GPU_MEMORY_DROP_IN, str(pages)]
+  argv = ["pkexec" if detach else "sudo", "/usr/bin/bash", "-c", GPU_MEMORY_SCRIPT, "sigmaos-local-ai", GPU_MEMORY_DROP_IN, str(pages)]
   status = subprocess.run(argv).returncode
   if detach and status == 126:
     raise LocalError("Authentication was cancelled")
@@ -665,8 +665,8 @@ def validate_runtime(rid, runtime, root=None):
   if not isinstance(image, str) or not IMAGE_RE.match(image):
     errors.append(f"{where}: image must be <registry>/<path>@sha256:<64 hex>")
   tier = runtime.get("tier")
-  if tier not in ("omarchy", "third-party"):
-    errors.append(f"{where}: tier must be 'omarchy' or 'third-party'")
+  if tier not in ("sigmaos", "third-party"):
+    errors.append(f"{where}: tier must be 'sigmaos' or 'third-party'")
   if tier == "third-party":
     review = runtime.get("review", "")
     if _safe_relpath(review, f"{where}.review", errors) and root:
@@ -772,7 +772,7 @@ def validate_runtime(rid, runtime, root=None):
     if name == "key" and "key" not in str(target).lower():
       errors.append(f"{where}.inputs.key: {target} doesn't name a key")
     if kind == "env" and target == KEY_ENV:
-      errors.append(f"{where}.inputs.{name}: {KEY_ENV} belongs to Omarchy")
+      errors.append(f"{where}.inputs.{name}: {KEY_ENV} belongs to SigmaOS")
   api = runtime.get("api", "openai")
   if api not in APIS:
     errors.append(f"{where}.api: must be one of {', '.join(APIS)}")
@@ -1006,7 +1006,7 @@ def validate_recipe(rid, recipe, runtimes, root=None):
       if flag in reserved:
         errors.append(f"{at}[{index}]: {flag} is reserved by runtime '{runtime_id}'")
       if flag in mapped:
-        errors.append(f"{at}[{index}]: {flag} is set by Omarchy from the recipe's inputs")
+        errors.append(f"{at}[{index}]: {flag} is set by SigmaOS from the recipe's inputs")
       if KEY_PLACEHOLDER in arg:
         errors.append(f"{at}[{index}]: may not reference the key")
     return flags
@@ -1126,7 +1126,7 @@ def load_catalog_dir(root):
 
 
 def load_catalog():
-  root = os.environ.get("OMARCHY_LOCAL_AI_CATALOG", os.path.dirname(os.path.realpath(__file__)))
+  root = os.environ.get("SIGMAOS_LOCAL_AI_CATALOG", os.path.dirname(os.path.realpath(__file__)))
   catalog = load_catalog_dir(root)
   errors = catalog.errors()
   if errors:
@@ -1336,7 +1336,7 @@ def hf_token():
 
 
 def http_json(url, timeout=60):
-  headers = {"User-Agent": "omarchy-agent-local"}
+  headers = {"User-Agent": "sigmaos-agent-local"}
   token = hf_token()
   if token and url.startswith("https://huggingface.co/"):
     headers["Authorization"] = f"Bearer {token}"
@@ -1506,7 +1506,7 @@ def download(record, progress):
       offset = 0
     if offset == record["size"]:
       break
-    headers = {"User-Agent": "omarchy-agent-local"}
+    headers = {"User-Agent": "sigmaos-agent-local"}
     if offset:
       headers["Range"] = f"bytes={offset}-"
     token = hf_token()
@@ -1731,7 +1731,7 @@ def server_invocation(runtime, recipe, variant, roles, rid):
   entrypoint = None
   if KEY_PLACEHOLDER in argv:
     script = f'a=(); for x in "$@"; do [[ $x == {KEY_PLACEHOLDER} ]] && x=${KEY_ENV}; a+=("$x"); done; exec "${{a[@]}}"'
-    argv = ["-c", script, "omarchy-local"] + argv
+    argv = ["-c", script, "sigmaos-local"] + argv
     entrypoint = runtime["shell"]
   return entrypoint, argv, env, skipped
 
@@ -1773,9 +1773,9 @@ def render_container(rid, recipe, runtime, variant, roles, gpu, fileset):
   pair = runtime.get("pair")
   port = port_for(rid)
   lines = [
-    "# Generated by omarchy-models use; changes are overwritten.",
+    "# Generated by sigmaos-models use; changes are overwritten.",
     "[Unit]",
-    f"Description=Omarchy local model {rid}",
+    f"Description=SigmaOS local model {rid}",
     "PartOf=graphical-session.target",
     "After=graphical-session.target",
     "StartLimitIntervalSec=10m",
@@ -1786,16 +1786,16 @@ def render_container(rid, recipe, runtime, variant, roles, gpu, fileset):
     "[Container]",
     f"ContainerName={unit_base(rid)}",
     f"Image={runtime['image']}",
-    f"Label=org.omarchy.agent-local.recipe={rid}",
+    f"Label=org.sigmaos.agent-local.recipe={rid}",
   ]
   if pair:
     # Rank 0 shares the host's network to reach rank 1 over the cable; its API listens on
     # loopback only, on the model's own port.
     lines += [
       "Network=host",
-      f"Volume=%h/.local/share/omarchy/agent-local/models/{rid}/{fileset}:/models:ro",
-      "Volume=" + rank_mount(runtime, f"%h/.local/share/omarchy/agent-local/models/{rid}/{rank_folder(fileset, 0, runtime)}"),
-      f"EnvironmentFile=%h/.local/state/omarchy/agent-local/pair/{rid}.env",
+      f"Volume=%h/.local/share/sigmaos/agent-local/models/{rid}/{fileset}:/models:ro",
+      "Volume=" + rank_mount(runtime, f"%h/.local/share/sigmaos/agent-local/models/{rid}/{rank_folder(fileset, 0, runtime)}"),
+      f"EnvironmentFile=%h/.local/state/sigmaos/agent-local/pair/{rid}.env",
       "Ulimit=stack=67108864:67108864",
       "Tmpfs=/tmp",
     ]
@@ -1804,7 +1804,7 @@ def render_container(rid, recipe, runtime, variant, roles, gpu, fileset):
     lines += [
       f"Network={NETWORK_UNIT}",
       f"PublishPort=127.0.0.1:{port}:{runtime['port']}",
-      f"Volume=%h/.local/share/omarchy/agent-local/models/{rid}/{fileset}:/models:ro",
+      f"Volume=%h/.local/share/sigmaos/agent-local/models/{rid}/{fileset}:/models:ro",
     ]
   lines.append(f"Secret={SECRET},type=env,target={KEY_ENV}")
   if "env" in key_mapping:
@@ -1851,7 +1851,7 @@ def render_container(rid, recipe, runtime, variant, roles, gpu, fileset):
     "RestartSec=10s",
   ]
   # The hooks run this engine by its own path: the systemd user manager's PATH needn't hold
-  # Omarchy's bin, and the engine that wrote the unit is the one that knows it.
+  # SigmaOS's bin, and the engine that wrote the unit is the one that knows it.
   engine = _quote(ENGINE)
   if pair:
     # Rank 1 starts on the peer first and stops with this unit, however it ends; the start also
@@ -1881,8 +1881,8 @@ def systemctl(*args, check=False, timeout=None):
 #
 # Every recipe runs as its own Quadlet unit on its own loopback port, so several
 # models can run side by side when memory allows. Names never collide with the
-# shared network unit (omarchy-agent-local.network becomes
-# omarchy-agent-local-network.service), whatever a recipe is called.
+# shared network unit (sigmaos-agent-local.network becomes
+# sigmaos-agent-local-network.service), whatever a recipe is called.
 
 
 def unit_base(rid):
@@ -2089,7 +2089,7 @@ def preflight(runtime, gpu):
     if not os.path.isdir("/dev/infiniband"):
       raise LocalError("/dev/infiniband is missing: the RDMA devices of the ConnectX-7 ports are needed (rdma-core)")
     if not shutil.which("rsync"):
-      raise LocalError("rsync is needed to copy the model files to the paired machine: omarchy models link setup")
+      raise LocalError("rsync is needed to copy the model files to the paired machine: sigmaos models link setup")
 
 
 # Whether this user's services may lock unlimited memory: the manager's default for its units and
@@ -2102,7 +2102,7 @@ def pair_limits(peer):
   limit past its user's, and systemd's user manager takes that from PAM at login, so a limit
   `link setup` just lifted applies after the next login. Checked at admission: a setup is
   prepared and kept even while it can't start yet."""
-  fix = "run: omarchy models link setup"
+  fix = "run: sigmaos models link setup"
   if subprocess.run(["bash", "-c", MEMLOCK_CHECK], capture_output=True).returncode != 0:
     raise LocalError(f"Locked memory is limited for services here, which RDMA between the two machines needs unlimited; {fix}", short="Locked memory limited: run link setup")
   if pair_ssh(peer, MEMLOCK_CHECK, check=False).returncode != 0:
@@ -2115,7 +2115,7 @@ HTTP_MAX_BYTES = 1 << 20
 
 
 def http_status(url, key=None, timeout=10):
-  headers = {"User-Agent": "omarchy-agent-local"}
+  headers = {"User-Agent": "sigmaos-agent-local"}
   if key:
     headers["Authorization"] = f"Bearer {key}"
   try:
@@ -2242,7 +2242,7 @@ def send_warmup(rid, key, warmup, pieces):
     body = json.dumps({"model": rid, "messages": [{"role": "user", "content": text}], "max_tokens": 1,
                        "temperature": 0, "chat_template_kwargs": {"enable_thinking": False}}).encode()
     request = urllib.request.Request(f"{endpoint(rid)}/chat/completions", data=body, headers={
-      "Content-Type": "application/json", "Authorization": f"Bearer {key}", "User-Agent": "omarchy-agent-local"})
+      "Content-Type": "application/json", "Authorization": f"Bearer {key}", "User-Agent": "sigmaos-agent-local"})
     try:
       with urllib.request.urlopen(request, timeout=600) as response:
         response.read(HTTP_MAX_BYTES)
@@ -2342,7 +2342,7 @@ def check_headroom(variant, gpu):
   raise LocalError(
     f"Not enough free memory right now: the model needs {need:g} GiB RAM "
     f"and {variant['peak_gpu_gib']:g} GiB GPU-addressable; {available:.1f} GiB RAM and {gpu_free:.1f} GiB GPU are free.\n"
-    + (f"Local models running: {', '.join(running)} (stop one with: omarchy models stop <recipe>)\n" if running else "")
+    + (f"Local models running: {', '.join(running)} (stop one with: sigmaos models stop <recipe>)\n" if running else "")
     + f"Largest memory users: {top_memory_users()}",
     short=short,
   )
@@ -2394,11 +2394,11 @@ def rank_folder(fileset, rank, runtime):
 
 
 def rank_dir(rid, fileset, rank, home_dir=None, runtime=None):
-  return os.path.join(home_dir or home(), ".local", "share", "omarchy", "agent-local", "models", rid, rank_folder(fileset, rank, runtime))
+  return os.path.join(home_dir or home(), ".local", "share", "sigmaos", "agent-local", "models", rid, rank_folder(fileset, rank, runtime))
 
 
 def peer_fileset_dir(pair, rid, fileset):
-  return os.path.join(pair["home"], ".local", "share", "omarchy", "agent-local", "models", rid, fileset)
+  return os.path.join(pair["home"], ".local", "share", "sigmaos", "agent-local", "models", rid, fileset)
 
 
 def pair_env_path(rid):
@@ -2571,7 +2571,7 @@ def pair_worker_start(rid):
   here, there = pair_link(pair)
   # Also here: systemd's restarts after a failure don't pass admission.
   pair_limits(pair["peer"])
-  peer_models = os.path.join(pair["home"], ".local", "share", "omarchy", "agent-local", "models", rid)
+  peer_models = os.path.join(pair["home"], ".local", "share", "sigmaos", "agent-local", "models", rid)
   pair_python(pair["peer"], f"drop_cache({peer_models!r}, '.rank')", timeout=60)
   peer_headroom(pair["peer"], variant)
   spec = runtime["pair"]
@@ -2593,7 +2593,7 @@ def pair_worker_start(rid):
     _, argv, server_env, _ = head_argv(runtime, manifest["recipe"], variant, manifest["roles"], rid)
     worker.update(server_env)
   run = runtime.get("run", {})
-  command = ["podman", "run", "-d", "--replace", "--name", worker_name(rid), "--label", f"org.omarchy.agent-local.recipe={rid}",
+  command = ["podman", "run", "-d", "--replace", "--name", worker_name(rid), "--label", f"org.sigmaos.agent-local.recipe={rid}",
              "--network", "host", "--read-only", "--tmpfs", "/tmp", "--cap-drop", "all", "--security-opt", "no-new-privileges", "--device", "nvidia.com/gpu=all", "--device", "/dev/infiniband",
              "--ulimit", "memlock=-1:-1", "--ulimit", "stack=67108864:67108864",
              "-v", f"{peer_fileset_dir(pair, rid, fileset)}:/models:ro", "-v", rank_mount(runtime, rank_dir(rid, fileset, 1, pair["home"], runtime))]
@@ -2623,7 +2623,7 @@ def pair_remove(manifest, local_only=False):
     return
   rid = manifest["recipe_id"]
   q = shlex.quote
-  base = os.path.join(setup["home"], ".local", "share", "omarchy", "agent-local", "models", rid)
+  base = os.path.join(setup["home"], ".local", "share", "sigmaos", "agent-local", "models", rid)
   others = {(load_model(other) or {}).get("pair", {}).get("image_id") for other in known_models() if other != rid}
   # A prepare a cancelled setup left running goes first, here and there, then its files.
   subprocess.run(["podman", "rm", "-f", prepare_name(rid, 0)], capture_output=True)
@@ -2643,7 +2643,7 @@ def pair_remove(manifest, local_only=False):
 
 
 def cmd_link_worker(argv):
-  parser = argparse.ArgumentParser(prog="omarchy models link-worker")
+  parser = argparse.ArgumentParser(prog="sigmaos models link-worker")
   parser.add_argument("action", choices=("start", "stop"))
   parser.add_argument("recipe")
   args = parser.parse_args(argv)
@@ -2718,7 +2718,7 @@ if [[ "$(loginctl show-user "$user" -p Linger --value 2>/dev/null)" != yes ]]; t
 fi
 '''
 CDI_COMPAT = r'''#!/usr/bin/python3 -I
-# Written by omarchy-local-ai link setup. Podman before 5 predates CDI spec 0.7.0 and rejects the additionalGids
+# Written by sigmaos-local-ai link setup. Podman before 5 predates CDI spec 0.7.0 and rejects the additionalGids
 # field nvidia-ctk 1.18+ writes. This writes /etc/cdi/nvidia.yaml as the same spec without it, at 0.6.0, after every
 # nvidia-cdi-refresh (a drop-in runs it), so rootless Podman keeps the GPU across driver updates.
 import os, re
@@ -2748,7 +2748,7 @@ set -euo pipefail
 command -v nmcli >/dev/null || { echo "  NetworkManager (nmcli) is needed to address the cable" >&2; exit 1; }
 for spec in "$@"; do
   dev=${spec%%=*}; address=${spec#*=}
-  name="omarchy-pair-$dev"
+  name="sigmaos-pair-$dev"
   for old in $(nmcli -t -f NAME,DEVICE connection show --active | awk -F: -v d="$dev" -v n="$name" '$2 == d && $1 != n {print $1}'); do
     nmcli connection modify "$old" connection.autoconnect no
   done
@@ -2765,7 +2765,7 @@ done
 
 
 # The ranks' rendezvous, NCCL's sockets and the engine's SSH cross the cable. Where ufw guards a
-# machine (Omarchy turns it on), what the peer's own address sends to a cable port is let in, ahead
+# machine (SigmaOS turns it on), what the peer's own address sends to a cable port is let in, ahead
 # of the SSH rate limit, as dev=address pairs (link_rules); nothing else on that port. A broader
 # rule an earlier setup inserted for the port goes.
 FIREWALL_SETUP = r'''
@@ -2774,11 +2774,11 @@ command -v ufw >/dev/null || exit 0
 ufw status | grep -q '^Status: active' || exit 0
 for spec in "$@"; do
   dev=${spec%%=*}; from=${spec#*=}
-  if ufw status | grep -qE "^Anywhere on $dev +ALLOW +Anywhere +# omarchy-local-ai"; then
+  if ufw status | grep -qE "^Anywhere on $dev +ALLOW +Anywhere +# sigmaos-local-ai"; then
     ufw delete allow in on "$dev" >/dev/null || true
   fi
   if ! ufw status | grep -qE "^Anywhere on $dev +ALLOW +${from//./\\.}( |$)"; then
-    ufw insert 1 allow in on "$dev" from "$from" comment "omarchy-local-ai pair link" >/dev/null
+    ufw insert 1 allow in on "$dev" from "$from" comment "sigmaos-local-ai pair link" >/dev/null
     echo "  firewall: allowing $from on $dev"
   fi
 done
@@ -2837,7 +2837,7 @@ def link_rules(here, there, rails):
 
 def root_script(script, *args, peer=None):
   """Runs a setup script as root here or on the peer; sudo asks for a password on this terminal when it needs one."""
-  argv = ["sudo", "bash", "-c", script, "omarchy-local-pair", *args]
+  argv = ["sudo", "bash", "-c", script, "sigmaos-local-pair", *args]
   if peer:
     argv = pair_ssh_argv(tty=True) + [peer, shlex.join(argv)]
   if subprocess.run(argv).returncode != 0:
@@ -2845,7 +2845,7 @@ def root_script(script, *args, peer=None):
 
 
 def cmd_link_setup(argv):
-  parser = argparse.ArgumentParser(prog="omarchy models link setup",
+  parser = argparse.ArgumentParser(prog="sigmaos models link setup",
                                    description="Prepare this Spark and the one cabled to it to run models across both. Safe to run again.")
   parser.add_argument("peer", nargs="?", help="the other Spark as SSH reaches it now, e.g. user@spark-1234.local (default: the linked one)")
   args = parser.parse_args(argv)
@@ -2855,7 +2855,7 @@ def cmd_link_setup(argv):
   available = link_probe(profile) if not args.peer and not cached_pair(profile) else {}
   peer = args.peer or (cached_pair(profile) or {}).get("peer") or available.get("address")
   if not peer or not PEER_RE.match(peer):
-    raise LocalError("Name the other Spark as SSH reaches it, e.g.: omarchy models link setup spark-1234.local")
+    raise LocalError("Name the other Spark as SSH reaches it, e.g.: sigmaos models link setup spark-1234.local")
   if not local_ports():
     raise LocalError("No ConnectX-7 port has a link: connect the two Sparks' QSFP ports with a direct cable")
 
@@ -2906,7 +2906,7 @@ def cmd_link(argv):
   if argv[:1] == ["notify"]:
     link_notify(machine_profile())
     return 0
-  parser = argparse.ArgumentParser(prog="omarchy models link")
+  parser = argparse.ArgumentParser(prog="sigmaos models link")
   parser.add_argument("--json", action="store_true")
   args = parser.parse_args(argv)
   profile = machine_profile()
@@ -2916,10 +2916,10 @@ def cmd_link(argv):
     print(json.dumps(pair or state, indent=2))
     return 0
   if state["state"] == "available":
-    say(f"Another Spark is on the cable: {state['host'] or state['address']}. Set both up with: omarchy models link setup")
+    say(f"Another Spark is on the cable: {state['host'] or state['address']}. Set both up with: sigmaos models link setup")
     return 0
   if not pair:
-    say("No Spark is linked to this one yet: cable them, then run omarchy models link setup <the other Spark>")
+    say("No Spark is linked to this one yet: cable them, then run sigmaos models link setup <the other Spark>")
     return 0
   here, there = pair_link(pair)
   say(f"Linked to {pair['host']} at {pair['peer']} ({pair['ram_gib']:.0f} GiB)")
@@ -3005,7 +3005,7 @@ def link_probe(profile):
 def link_notify(profile):
   """Probes the cable and, the first time another Spark shows up waiting for setup, says so on
   the desktop with an action that opens link setup in a terminal. From the NetworkManager
-  dispatcher hook (system/90-omarchy-local-ai-link) when a cable port comes up."""
+  dispatcher hook (system/90-sigmaos-local-ai-link) when a cable port comes up."""
   ensure_dir(state_dir())
   # Both cable ports come up together, each running this: one at a time, against its own record
   # of what it announced, whichever probe found the Spark first.
@@ -3017,9 +3017,9 @@ def link_notify(profile):
     if state["state"] != "available" or announced == state["address"]:
       return state
     name = state["host"] or "another DGX Spark"
-    sent = subprocess.run(["omarchy-notification-send", "-g", "󰌘", "--app-name", "Local AI", f"{name} is connected to this Spark",
+    sent = subprocess.run(["sigmaos-notification-send", "-g", "󰌘", "--app-name", "Local AI", f"{name} is connected to this Spark",
                            "Set both up to run models across them",
-                           "--exec", "omarchy-launch-floating-terminal-with-presentation", "omarchy-models link setup"],
+                           "--exec", "sigmaos-launch-floating-terminal-with-presentation", "sigmaos-models link setup"],
                           capture_output=True)
     # Only what reached the desktop counts as announced; a failed send is tried again next time.
     if sent.returncode != 0:
@@ -3095,13 +3095,13 @@ def resolve_model(rid=None, running_only=False):
       raise LocalError("Not a recipe id")
     manifest = load_model(rid)
     if not manifest:
-      raise LocalError(f"{rid} isn't set up. Run: omarchy models use {rid}")
+      raise LocalError(f"{rid} isn't set up. Run: sigmaos models use {rid}")
     if running_only and not unit_active(rid):
-      raise LocalError(f"{rid} isn't running. Start it with: omarchy models start {rid}")
+      raise LocalError(f"{rid} isn't running. Start it with: sigmaos models start {rid}")
     return manifest
   manifest = default_model(running_only)
   if not manifest:
-    raise LocalError("No local model is running. Run: omarchy models use best text" if running_only else "No local model set up. Run: omarchy models use best text")
+    raise LocalError("No local model is running. Run: sigmaos models use best text" if running_only else "No local model set up. Run: sigmaos models use best text")
   return manifest
 
 
@@ -3180,7 +3180,7 @@ class Lock:
         Lock.held -= 1
         Lock.handle.close()
         raise LockBusy() from None
-      say("Another omarchy models command is running; waiting for it")
+      say("Another sigmaos models command is running; waiting for it")
       fcntl.flock(Lock.handle, fcntl.LOCK_EX)
     return self
 
@@ -3192,8 +3192,8 @@ class Lock:
 
 
 # A model unit's hooks: the command each runs the engine by, then the engine's subcommand. Units
-# an older engine wrote run it through Omarchy's wrapper on the user manager's PATH, which needn't
-# hold Omarchy's bin; others name the path of whichever engine wrote them.
+# an older engine wrote run it through SigmaOS's wrapper on the user manager's PATH, which needn't
+# hold SigmaOS's bin; others name the path of whichever engine wrote them.
 UNIT_HOOK_RE = re.compile(r'^(Exec(?:StartPre|StartPost|StopPost)=-?)(?:"(?:[^"\\]|\\.)*"|/usr/bin/env \S+|\S+) (link-worker|status) ', re.M)
 
 
@@ -3298,7 +3298,7 @@ def _lookup_recipe(catalog, target):
 
 
 def cmd_use(argv):
-  parser = argparse.ArgumentParser(prog="omarchy models use")
+  parser = argparse.ArgumentParser(prog="sigmaos models use")
   parser.add_argument("target", help="best, or a recipe id")
   parser.add_argument("kind", nargs="?", choices=KINDS, help="with best: the kind of model, text, image, video or music")
   parser.add_argument("--ctx", type=int)
@@ -3311,7 +3311,7 @@ def cmd_use(argv):
   gpu = choose_gpu(profile, args.gpu) if args.gpu else None
   if args.target == "best" and args.kind is None:
     # Every kind has a best of its own, so best alone asks which.
-    say(f"Name the kind of model: omarchy models use best <{'|'.join(KINDS)}>")
+    say(f"Name the kind of model: sigmaos models use best <{'|'.join(KINDS)}>")
     for kind, field in BEST_FIELDS.items():
       try:
         say(f"  {kind}: {resolve_best(catalog, profile, gpu, field=field)[0]}")
@@ -3319,7 +3319,7 @@ def cmd_use(argv):
         say(f"  {kind}: none for this machine yet")
     return 2
   if args.kind is not None and args.target != "best":
-    raise LocalError(f"A kind goes with best: omarchy models use best {args.kind}")
+    raise LocalError(f"A kind goes with best: sigmaos models use best {args.kind}")
   if args.target == "best":
     rid, variant, skipped = resolve_best(catalog, profile, gpu, args.ctx if args.kind == "text" else None, field=BEST_FIELDS[args.kind])
     gpu = recipe_gpu(profile, catalog.recipes[rid], args.gpu, catalog.runtimes.get(catalog.recipes[rid].get("runtime")))
@@ -3391,9 +3391,9 @@ def detach_use(rid, args, recipe, measured_load=None):
   # token's value never appears in a process's arguments. The catalog is made
   # absolute: the unit doesn't run from this directory.
   env = dict(os.environ)
-  if env.get("OMARCHY_LOCAL_AI_CATALOG"):
-    env["OMARCHY_LOCAL_AI_CATALOG"] = os.path.abspath(env["OMARCHY_LOCAL_AI_CATALOG"])
-  for name in ("OMARCHY_LOCAL_AI_CATALOG", "HF_TOKEN"):
+  if env.get("SIGMAOS_LOCAL_AI_CATALOG"):
+    env["SIGMAOS_LOCAL_AI_CATALOG"] = os.path.abspath(env["SIGMAOS_LOCAL_AI_CATALOG"])
+  for name in ("SIGMAOS_LOCAL_AI_CATALOG", "HF_TOKEN"):
     if env.get(name):
       command.append(f"--setenv={name}")
   command += [entry, "use", rid]
@@ -3484,7 +3484,7 @@ def _use_setup(rid, variant, args, catalog, profile, gpu, fresh, measured_load=N
         first = "Stop another model, then press"
       else:
         first = "Then press"
-      say(f"{first} play in the local models panel or run: omarchy models start {rid}")
+      say(f"{first} play in the local models panel or run: sigmaos models start {rid}")
       say(f"Manifest: {path}")
       return 0
   activate(manifest, recipe, runtime, gpu, key, catalog, profile)
@@ -3498,7 +3498,7 @@ def _use_setup(rid, variant, args, catalog, profile, gpu, fresh, measured_load=N
   say(f"Loaded in {manifest['observed']['load_seconds']:.0f}s, using about {memory_used_gib(manifest):.0f} GiB")
   say(f"Manifest: {path}")
   if manifest_kind(manifest) == "text":
-    say(f"Launch an agent against it with: omarchy agent --local-model {rid}")
+    say(f"Launch an agent against it with: sigmaos agent --local-model {rid}")
   return 0
 
 
@@ -3513,7 +3513,7 @@ def refresh_list_cache(catalog, profile):
 
 
 def cmd_list(argv):
-  parser = argparse.ArgumentParser(prog="omarchy models list")
+  parser = argparse.ArgumentParser(prog="sigmaos models list")
   parser.add_argument("--json", action="store_true")
   parser.add_argument("--experimental", action="store_true", help="also list the experimental models, which are kept for trying by name")
   args = parser.parse_args(argv)
@@ -3731,7 +3731,7 @@ def update_sizes():
 
 def registry_json(url, accept, timeout=15):
   """A registry's answer, with the anonymous pull token its 401 asks for."""
-  headers = {"User-Agent": "omarchy-agent-local", "Accept": accept}
+  headers = {"User-Agent": "sigmaos-agent-local", "Accept": accept}
   for _ in range(2):
     try:
       with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=timeout) as response:
@@ -3941,7 +3941,7 @@ def held_bytes(cgroup, cgroup_root="/sys/fs/cgroup", proc="/proc"):
 def cmd_memory(argv):
   """What each running model holds now, in GiB, for the panel's memory bar: observed.ram_used_gib
   is what it took to load, and an idle model may since have let much of that go."""
-  parser = argparse.ArgumentParser(prog="omarchy models memory")
+  parser = argparse.ArgumentParser(prog="sigmaos models memory")
   parser.add_argument("--json", action="store_true")
   args = parser.parse_args(argv)
   held = {}
@@ -3958,7 +3958,7 @@ def cmd_memory(argv):
 
 
 def cmd_status(argv):
-  parser = argparse.ArgumentParser(prog="omarchy models status")
+  parser = argparse.ArgumentParser(prog="sigmaos models status")
   parser.add_argument("--json", action="store_true")
   parser.add_argument("--write", action="store_true", help=argparse.SUPPRESS)
   parser.add_argument("--started", metavar="RECIPE", help=argparse.SUPPRESS)
@@ -3988,7 +3988,7 @@ def cmd_status(argv):
     print(json.dumps(record, indent=2))
     return 0
   if not record["models"]:
-    say("No local model has been set up. Run: omarchy models use best text")
+    say("No local model has been set up. Run: sigmaos models use best text")
     return 0
   for rid, model in record["models"].items():
     state = {"active": "running", "activating": "loading", "deactivating": "stopping"}.get(model["unit"], model["unit"])
@@ -3996,14 +3996,14 @@ def cmd_status(argv):
     say(f"  endpoint {model['endpoint']} · model id {rid}" + (f" · context {model['ctx']}" if model["ctx"] else f" · {model['kind']}"))
     if model.get("update"):
       size = f", {gib(model['update']['download_bytes']):.1f} GiB to download" if model["update"].get("download_bytes") else ""
-      say(f"  update available ({update_summary(model['update'])}{size}): omarchy models update {rid}")
+      say(f"  update available ({update_summary(model['update'])}{size}): sigmaos models update {rid}")
     if model["unit"] == "failed":
       say(f"  last failure: {model['result']}")
       tail = journal_tail(rid, 5)
       if tail:
         say("  " + tail.replace("\n", "\n  "))
   if record["best"] and record["best"] not in record["models"]:
-    say(f"The recommendation for this machine is {record['best']}: omarchy models use best text")
+    say(f"The recommendation for this machine is {record['best']}: sigmaos models use best text")
   return 0
 
 
@@ -4016,7 +4016,7 @@ def cmd_update(argv):
   """Set a model up again from the catalog, when the catalog has moved on from the one it was set
   up from. The setup is use's: the old one keeps running until the new one has started, files
   that didn't change aren't fetched again, and a model that was stopped is stopped again after."""
-  parser = argparse.ArgumentParser(prog="omarchy models update")
+  parser = argparse.ArgumentParser(prog="sigmaos models update")
   parser.add_argument("recipe", nargs="?", help="the model to update (default: every one with an update)")
   parser.add_argument("--detach", action="store_true", help="update in the background; the local models panel shows it")
   args = parser.parse_args(argv)
@@ -4083,9 +4083,9 @@ def detach_update(rid, catalog, profile):
   entry = ENGINE
   command = ["systemd-run", "--user", "--collect", "--quiet", f"--unit={unit}", f"--description=Update local model {rid}"]
   env = dict(os.environ)
-  if env.get("OMARCHY_LOCAL_AI_CATALOG"):
-    env["OMARCHY_LOCAL_AI_CATALOG"] = os.path.abspath(env["OMARCHY_LOCAL_AI_CATALOG"])
-  for name in ("OMARCHY_LOCAL_AI_CATALOG", "HF_TOKEN"):
+  if env.get("SIGMAOS_LOCAL_AI_CATALOG"):
+    env["SIGMAOS_LOCAL_AI_CATALOG"] = os.path.abspath(env["SIGMAOS_LOCAL_AI_CATALOG"])
+  for name in ("SIGMAOS_LOCAL_AI_CATALOG", "HF_TOKEN"):
     if env.get(name):
       command.append(f"--setenv={name}")
   result = subprocess.run(command + [entry, "update", rid], capture_output=True, text=True, env=env)
@@ -4101,7 +4101,7 @@ def detach_update(rid, catalog, profile):
 
 
 def cmd_stop(argv):
-  parser = argparse.ArgumentParser(prog="omarchy models stop")
+  parser = argparse.ArgumentParser(prog="sigmaos models stop")
   parser.add_argument("recipe", nargs="?", help="the model to stop (default: every running one)")
   args = parser.parse_args(argv)
   catalog = load_catalog()
@@ -4127,7 +4127,7 @@ def cmd_stop(argv):
 
 
 def cmd_start(argv):
-  parser = argparse.ArgumentParser(prog="omarchy models start")
+  parser = argparse.ArgumentParser(prog="sigmaos models start")
   parser.add_argument("recipe", nargs="?", help="the model to start (default: the last one started)")
   args = parser.parse_args(argv)
   catalog = load_catalog()
@@ -4167,7 +4167,7 @@ def _start(args, catalog, profile):
     say(f"{rid} was stopped before it finished loading")
     return 1
   if result.returncode != 0:
-    record_error(rid, "Didn't start: omarchy models status shows why")
+    record_error(rid, "Didn't start: sigmaos models status shows why")
   else:
     # Timed from the same moment the panel's bar starts from, the click.
     write_atomic(load_seconds_path(rid), f"{time.time() - started:.1f}\n")
@@ -4201,7 +4201,7 @@ def _start(args, catalog, profile):
 
 
 def cmd_remove(argv):
-  parser = argparse.ArgumentParser(prog="omarchy models remove")
+  parser = argparse.ArgumentParser(prog="sigmaos models remove")
   parser.add_argument("recipe")
   parser.add_argument("--local-only", action="store_true", help="for a model across two machines: remove it here even if the other can't be reached")
   args = parser.parse_args(argv)
@@ -4288,7 +4288,7 @@ def stop_setup_process(pid):
   if not isinstance(pid, int) or pid <= 1 or pid == os.getpid():
     return
   cmdline = _read(f"/proc/{pid}/cmdline").split("\0")
-  if "use" not in cmdline or not any(part.endswith(("omarchy-local-ai", "agent_local.py")) for part in cmdline):
+  if "use" not in cmdline or not any(part.endswith(("sigmaos-local-ai", "agent_local.py")) for part in cmdline):
     return
   try:
     os.kill(pid, signal.SIGTERM)
@@ -4316,7 +4316,7 @@ def installing_path(rid):
 
 def install_unit(rid):
   """The transient unit a detached setup runs in."""
-  return f"omarchy-agent-local-use-{rid}.service"
+  return f"sigmaos-agent-local-use-{rid}.service"
 
 
 def load_installing(rid):
@@ -4481,14 +4481,14 @@ def _remove_files(rid, setup_image=None):
 
 
 def cmd_profile(argv):
-  argparse.ArgumentParser(prog="omarchy models profile").parse_args(argv)
+  argparse.ArgumentParser(prog="sigmaos models profile").parse_args(argv)
   profile = machine_profile()
   print(json.dumps(profile, indent=2))
   return 0
 
 
 def cmd_refresh(argv):
-  parser = argparse.ArgumentParser(prog="omarchy models refresh")
+  parser = argparse.ArgumentParser(prog="sigmaos models refresh")
   parser.add_argument("--quiet", action="store_true")
   args = parser.parse_args(argv)
   catalog = load_catalog()
@@ -4511,7 +4511,7 @@ def cmd_refresh(argv):
 
 
 def cmd_validate(argv):
-  parser = argparse.ArgumentParser(prog="omarchy models validate")
+  parser = argparse.ArgumentParser(prog="sigmaos models validate")
   parser.add_argument("catalog_dir")
   parser.add_argument("--online", action="store_true", help="also check every Hugging Face file and recipe license")
   args = parser.parse_args(argv)
@@ -4760,7 +4760,7 @@ def publish_shares(record, catalog, profile, force=False):
 
 
 def cmd_share(argv):
-  parser = argparse.ArgumentParser(prog="omarchy models share", description="Share a model with the other machines on your tailnet")
+  parser = argparse.ArgumentParser(prog="sigmaos models share", description="Share a model with the other machines on your tailnet")
   parser.add_argument("recipe", nargs="?")
   parser.add_argument("--off", action="store_true", help="stop sharing it")
   parser.add_argument("--export", action="store_true", help=argparse.SUPPRESS)
@@ -4777,7 +4777,7 @@ def cmd_share(argv):
   if not args.recipe:
     shares = shared_recipes()
     if not shares:
-      say("Nothing is shared. Share a model with: omarchy models share <recipe>")
+      say("Nothing is shared. Share a model with: sigmaos models share <recipe>")
     for rid in shares:
       say(f"{rid}: https://{self_dns()}{SHARE_ROOT}/{rid}/v1")
     return 0
@@ -4786,7 +4786,7 @@ def cmd_share(argv):
     raise LocalError("Not a recipe id")
   if not args.off:
     if not load_model(rid):
-      raise LocalError(f"{rid} isn't set up. Run: omarchy models use {rid}")
+      raise LocalError(f"{rid} isn't set up. Run: sigmaos models use {rid}")
     self_dns()
   with share_lock():
     shares = set(shared_recipes())
@@ -4818,7 +4818,7 @@ def cmd_share(argv):
 # count per shared model, rewritten only when a count changes.
 
 SHARE_PROXY_PORT = 11430
-SHARE_PROXY_UNIT = "omarchy-agent-local-share.service"
+SHARE_PROXY_UNIT = "sigmaos-agent-local-share.service"
 ACTIVE_CLIENT_MS = 5 * 60 * 1000
 HOP_HEADERS = {"connection", "keep-alive", "proxy-authenticate", "proxy-authorization", "proxy-connection", "te", "trailer", "transfer-encoding", "upgrade"}
 
@@ -4835,7 +4835,7 @@ def ensure_share_proxy():
   """The proxy runs while anything is shared: written, reloaded and started on first need."""
   text = "\n".join([
     "[Unit]",
-    "Description=Omarchy local AI: count who uses the shared models",
+    "Description=SigmaOS local AI: count who uses the shared models",
     "",
     "[Service]",
     f"ExecStart={_quote(ENGINE)} share-proxy",
@@ -5017,7 +5017,7 @@ def make_share_proxy(tracker, ports=None, shares=None):
 
 def cmd_share_proxy(argv):
   import http.server
-  argparse.ArgumentParser(prog="omarchy models share-proxy").parse_args(argv)
+  argparse.ArgumentParser(prog="sigmaos models share-proxy").parse_args(argv)
   tracker = ClientTracker(clients_path())
   tracker.expire()
   server = http.server.ThreadingHTTPServer(("127.0.0.1", SHARE_PROXY_PORT), make_share_proxy(tracker))
@@ -5138,7 +5138,7 @@ def clean_listing(listing, dns):
   """A peer's models.json as this machine will trust it: known shapes only,
   IDs it can put in a path, and text without control characters."""
   if not isinstance(listing, dict) or listing.get("schema") != NETWORK_SCHEMA or not isinstance(listing.get("models"), list):
-    raise LocalError("Not an Omarchy model listing")
+    raise LocalError("Not an SigmaOS model listing")
   models = []
   for model in listing["models"][:64]:
     if not isinstance(model, dict) or not ID_RE.match(str(model.get("recipe", ""))):
@@ -5295,7 +5295,7 @@ def resolve_remote(mid, running_only=True):
   host, rid = split_remote_id(mid)
   remote = load_remotes().get(host)
   if not connected(remote, rid):
-    raise LocalError(f"{host}/{rid} isn't paired. Run: omarchy models pair {host} {rid}")
+    raise LocalError(f"{host}/{rid} isn't paired. Run: sigmaos models pair {host} {rid}")
   state, listing, error = fetch_listing(remote["dns"])
   if state != "online":
     raise LocalError(f"{host} doesn't share models right now" if state == "not_sharing" else f"{host} isn't reachable{': ' + error if error else ''}")
@@ -5326,11 +5326,11 @@ def ssh_command(remote, *argv, interactive=False):
   # for who it is; one whose key has changed since is still refused.
   options = ["-o", "ConnectTimeout=10", "-o", "StrictHostKeyChecking=accept-new"] + ([] if interactive else ["-o", "BatchMode=yes"])
   # The engine's own command, in /usr/bin wherever it's installed: a command over SSH gets no login PATH.
-  return ["ssh", *options, "--", target, shlex.join(["omarchy-local-ai", *argv])]
+  return ["ssh", *options, "--", target, shlex.join(["sigmaos-local-ai", *argv])]
 
 
 def cmd_pair(argv):
-  parser = argparse.ArgumentParser(prog="omarchy models pair", description="Use the models another machine on your tailnet shares")
+  parser = argparse.ArgumentParser(prog="sigmaos models pair", description="Use the models another machine on your tailnet shares")
   parser.add_argument("host", help="its tailnet name, or an SSH host that reaches it")
   parser.add_argument("recipe", nargs="?", help="connect just this model; without one, every model it shares")
   args = parser.parse_args(argv)
@@ -5369,7 +5369,7 @@ def cmd_pair(argv):
   if result.returncode == 255:
     raise LocalError(f"Can't reach {name} over SSH\nTurn on SSHD on {target} in Setup > Security")
   if result.returncode != 0:
-    raise LocalError(f"Can't run omarchy-local-ai on {name}")
+    raise LocalError(f"Can't run sigmaos-local-ai on {name}")
   try:
     export = json.loads(result.stdout.strip().splitlines()[-1])
     host, dns, key = export["host"], export["dns"], export["key"]
@@ -5393,12 +5393,12 @@ def cmd_pair(argv):
   if shared:
     say(f"Paired with {host}: " + ", ".join(m["recipe"] + ("" if m["offline"] else f" ({m['unit']})") for m in shared))
   else:
-    say(f"Paired with {host}. It shares no models yet; on {host}, run: omarchy models share <recipe>")
+    say(f"Paired with {host}. It shares no models yet; on {host}, run: sigmaos models share <recipe>")
   return 0
 
 
 def cmd_forget(argv):
-  parser = argparse.ArgumentParser(prog="omarchy models forget", description="Unpair a host, or disconnect one of its models with host/recipe")
+  parser = argparse.ArgumentParser(prog="sigmaos models forget", description="Unpair a host, or disconnect one of its models with host/recipe")
   parser.add_argument("host", help="host, or host/recipe for just that model")
   args = parser.parse_args(argv)
   host = args.host
@@ -5427,7 +5427,7 @@ def cmd_forget(argv):
 
 
 def cmd_network(argv):
-  parser = argparse.ArgumentParser(prog="omarchy models network", description="List the models shared on your tailnet")
+  parser = argparse.ArgumentParser(prog="sigmaos models network", description="List the models shared on your tailnet")
   parser.add_argument("--json", action="store_true")
   parser.add_argument("--write", action="store_true", help=argparse.SUPPRESS)
   args = parser.parse_args(argv)
@@ -5441,10 +5441,10 @@ def cmd_network(argv):
     say("This machine isn't on a tailnet. Run: tailscale up")
     return 0
   if not network["models"]:
-    say("No machine on your tailnet shares a model. On one that runs a model: omarchy models share <recipe>")
+    say("No machine on your tailnet shares a model. On one that runs a model: sigmaos models share <recipe>")
   for mid, model in sorted(network["models"].items()):
     state = model["offline"] or {"active": "running", "activating": "loading", "deactivating": "stopping"}.get(model["unit"], model["unit"])
-    pairing = "" if model["paired"] else f" · pair with: omarchy models pair {model['host']} {model['recipe']}"
+    pairing = "" if model["paired"] else f" · pair with: sigmaos models pair {model['host']} {model['recipe']}"
     say(f"{mid} ({model['name']}): {state} · context {model['ctx']}{pairing}")
   return 0
 
@@ -5452,7 +5452,7 @@ def cmd_network(argv):
 # The provider local models are listed under, in pi's own extension and in the
 # launch overlays, so the two are one provider rather than two to pick from. A
 # paired host's models get their own, suffixed with the host.
-OVERLAY_PROVIDER = "omarchy-local"
+OVERLAY_PROVIDER = "sigmaos-local"
 
 
 def overlay_target(rid=None):
@@ -5470,7 +5470,7 @@ def remote_target(model):
   """A paired host's model, from its listing or network.json, as an overlay target."""
   return {
     "provider": f"{OVERLAY_PROVIDER}-{model['host']}",
-    "provider_name": f"Omarchy model on {model['host']}",
+    "provider_name": f"SigmaOS model on {model['host']}",
     "base_url": model["endpoint"],
     "key_path": remote_key_path(model["host"]),
     "model": model["recipe"],
@@ -5489,7 +5489,7 @@ def local_target(manifest):
     raise LocalError(f"{rid} is an image model; agents run on text models")
   return {
     "provider": OVERLAY_PROVIDER,
-    "provider_name": "Omarchy local model",
+    "provider_name": "SigmaOS local model",
     "base_url": endpoint(rid),
     "key_path": key_path(),
     "model": rid,
@@ -5559,13 +5559,13 @@ def remote_targets():
 
 
 def pi_extension_path():
-  return os.path.join(home(), ".pi", "agent", "extensions", "omarchy-local.ts")
+  return os.path.join(home(), ".pi", "agent", "extensions", "sigmaos-local.ts")
 
 
 def sync_pi_extension():
   """Keep pi's own extension listing every model set up here and every paired
   host's, so plain `pi`, its /model picker and a default of
-  omarchy-local/<recipe> or omarchy-local-<host>/<recipe> reach each one at
+  sigmaos-local/<recipe> or sigmaos-local-<host>/<recipe> reach each one at
   its current endpoint with the current key, with nothing written by hand.
   Only where pi has made its folder; it goes when the last model does."""
   if not os.path.isdir(os.path.join(home(), ".pi", "agent")):
@@ -5581,7 +5581,7 @@ def sync_pi_extension():
       if os.path.exists(path):
         os.unlink(path)
       return
-    source = pi_provider_source("Generated by omarchy-models for every model set up here or paired on the tailnet; rewritten as they change.", targets)
+    source = pi_provider_source("Generated by sigmaos-models for every model set up here or paired on the tailnet; rewritten as they change.", targets)
     if _read(path) != source.strip():
       write_atomic(path, source)
 
@@ -5593,7 +5593,7 @@ def pi_overlay(rid=None):
   target = overlay_target(rid)
   siblings = local_targets() if target["provider"] == OVERLAY_PROVIDER else remote_targets()
   targets = [target] + [other for other in siblings if other["provider"] == target["provider"] and other["model"] != target["model"]]
-  source = pi_provider_source("Generated by omarchy-models overlay for `omarchy agent --local`; rewritten on every launch.", targets)
+  source = pi_provider_source("Generated by sigmaos-models overlay for `sigmaos agent --local`; rewritten on every launch.", targets)
   # One file per model: launches of two models close together must not
   # swap each other's overlay before their agents read it.
   path = os.path.join(config_dir(), "overlays", f"pi-{target['file']}.ts")
@@ -5669,7 +5669,7 @@ OVERLAYS = {"pi": lambda rid: pi_overlay(rid), "opencode": lambda rid: opencode_
 
 
 def cmd_overlay(argv):
-  parser = argparse.ArgumentParser(prog="omarchy models overlay")
+  parser = argparse.ArgumentParser(prog="sigmaos models overlay")
   parser.add_argument("agent", choices=tuple(OVERLAYS))
   parser.add_argument("recipe", nargs="?", help="the running model, or host/recipe on a paired machine (default: the last one started here)")
   args = parser.parse_args(argv)
@@ -5679,13 +5679,13 @@ def cmd_overlay(argv):
 
 
 def cmd_logs(argv):
-  parser = argparse.ArgumentParser(prog="omarchy models logs")
+  parser = argparse.ArgumentParser(prog="sigmaos models logs")
   parser.add_argument("recipe", nargs="?", help="the model (default: the last one started)")
   parser.add_argument("-n", "--lines", type=int, default=200)
   args = parser.parse_args(argv)
   rid = args.recipe or last_model_id()
   if not rid or not ID_RE.match(rid):
-    raise LocalError("Name the model: omarchy models logs <recipe>")
+    raise LocalError("Name the model: sigmaos models logs <recipe>")
   # A first setup or start that failed keeps its reason, and its peer, in its installing record.
   installing = load_installing(rid) or {}
   error = _read(error_path(rid)) or installing.get("error", "")
@@ -5713,7 +5713,7 @@ def cmd_logs(argv):
 def cmd_dismiss(argv):
   """Forget why a model last failed, once its logs have been read: the panel drops the error from
   its line. The journal keeps the log itself."""
-  parser = argparse.ArgumentParser(prog="omarchy models dismiss")
+  parser = argparse.ArgumentParser(prog="sigmaos models dismiss")
   parser.add_argument("recipe")
   args = parser.parse_args(argv)
   rid = resolve_model(args.recipe)["recipe_id"]
@@ -5738,7 +5738,7 @@ COMMANDS = {
   "pair": cmd_pair,
   "forget": cmd_forget,
   "logs": cmd_logs,
-  # Plumbing for the panel, omarchy agent, omarchy update and catalog
+  # Plumbing for the panel, sigmaos agent, sigmaos update and catalog
   # maintainers; they run but aren't listed.
   "profile": cmd_profile,
   "memory": cmd_memory,
@@ -5769,9 +5769,9 @@ SUMMARIES = {
 
 
 def usage():
-  lines = ["Usage: omarchy models <command> [args]", ""]
+  lines = ["Usage: sigmaos models <command> [args]", ""]
   lines += [f"  {name:<10} {summary}" for name, summary in SUMMARIES.items()]
-  lines += ["", "Run omarchy models <command> --help for its arguments."]
+  lines += ["", "Run sigmaos models <command> --help for its arguments."]
   return "\n".join(lines)
 
 

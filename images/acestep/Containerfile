@@ -1,5 +1,5 @@
 # acestep.cpp's ace-server, built with Vulkan for AMD and Intel GPUs, as
-# omarchy-local-ai runs it. Built from ServeurpersoCom/acestep.cpp at a pinned
+# sigmaos-local-ai runs it. Built from ServeurpersoCom/acestep.cpp at a pinned
 # commit with the patch in patches/: an API key (--api-key-file, ACE_API_KEY).
 # Everything is from Arch Linux's packages at the pinned base.
 
@@ -31,8 +31,8 @@ RUN pacman -Syu --noconfirm --needed vulkan-icd-loader vulkan-radeon vulkan-inte
 COPY --from=build /build/ace-server /usr/bin/ace-server
 COPY --from=build /licenses /usr/share/licenses/acestep.cpp
 COPY patches/ /usr/share/doc/acestep.cpp/patches/
-LABEL org.opencontainers.image.source="https://github.com/omacom/omarchy-local-ai"
-LABEL org.opencontainers.image.description="acestep.cpp's ace-server, built with Vulkan for omarchy-local-ai"
+LABEL org.opencontainers.image.source="https://github.com/omacom/sigmaos-local-ai"
+LABEL org.opencontainers.image.description="acestep.cpp's ace-server, built with Vulkan for sigmaos-local-ai"
 LABEL org.opencontainers.image.licenses="MIT"
 EXPOSE 8085
 CMD ["ace-server", "--host", "0.0.0.0", "--port", "8085", "--models", "/models"]

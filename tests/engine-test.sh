@@ -282,8 +282,8 @@ fake.mkdir()
 drop_in = fake / "limine-entry-tool.d" / "amd-gpu-memory.conf"
 run_script = lambda: subprocess.run(["bash", "-c", a.GPU_MEMORY_SCRIPT, "test", str(drop_in), "14185506"], capture_output=True, env=dict(os.environ, PATH=f"{fake}:{os.environ['PATH']}")).returncode
 check("a failed rebuild fails and leaves no drop-in to skip the retry", run_script() == 1 and not drop_in.exists())
-drop_in.write_text("# Omarchy's\n")
-check("a failed rebuild puts the earlier drop-in back", run_script() == 1 and drop_in.read_text() == "# Omarchy's\n")
+drop_in.write_text("# SigmaOS's\n")
+check("a failed rebuild puts the earlier drop-in back", run_script() == 1 and drop_in.read_text() == "# SigmaOS's\n")
 (fake / "limine-mkinitcpio").write_text("#!/bin/bash\necho rebuilt\n")
 (fake / "not-a-dir").write_text("")
 unwritable = subprocess.run(["bash", "-c", a.GPU_MEMORY_SCRIPT, "test", str(fake / "not-a-dir" / "amd-gpu-memory.conf"), "14185506"], capture_output=True, env=dict(os.environ, PATH=f"{fake}:{os.environ['PATH']}"))
@@ -412,8 +412,8 @@ generator = next((p for p in ("/usr/lib/systemd/user-generators/podman-user-gene
 if generator:
   quadlets = Path(a.quadlet_dir())
   quadlets.mkdir(parents=True)
-  (quadlets / "omarchy-agent-local.container").write_text(text)
-  (quadlets / "omarchy-agent-local.network").write_text(a.render_network())
+  (quadlets / "sigmaos-agent-local.container").write_text(text)
+  (quadlets / "sigmaos-agent-local.network").write_text(a.render_network())
   env = dict(os.environ, QUADLET_UNIT_DIRS=str(quadlets))
   result = subprocess.run([generator, "--user", "--dryrun"], env=env, capture_output=True, text=True)
   check("Quadlet accepts generated units", result.returncode == 0, result.stdout + result.stderr)
@@ -423,7 +423,7 @@ if generator:
           for arg in shlex.split(exec_line.replace("%%", "%").replace("$$", "$"))]
   def option(flag, value):
     return f"{flag}={value}" in argv or any(argv[i:i+2] == [flag, value] for i in range(len(argv)))
-  check("Quadlet keeps internal network and container restrictions", option("--network", "omarchy-agent-local") and "--read-only" in argv and option("--cap-drop", "all") and option("--security-opt", "no-new-privileges"), exec_line)
+  check("Quadlet keeps internal network and container restrictions", option("--network", "sigmaos-agent-local") and "--read-only" in argv and option("--cap-drop", "all") and option("--security-opt", "no-new-privileges"), exec_line)
   check("Quadlet publishes only the loopback endpoint", option("--publish", f"127.0.0.1:{a.port_for('model')}:8080"), exec_line)
   check("hostile server argument survives Quadlet as one argument", hostile in argv, repr(argv))
 else:
@@ -475,16 +475,16 @@ pair_text = a.render_container("paired", paired, pair_rt, paired["variant"][0], 
 pair_port = a.port_for("paired")
 check("the pair unit shares the host network and publishes nothing", "Network=host" in pair_text and "PublishPort" not in pair_text)
 check("the pair unit binds its API to loopback on the model's port", f'"--host" "127.0.0.1" "--port" "{pair_port}"' in pair_text and f"127.0.0.1:{pair_port}/health" in pair_text)
-check("the pair unit mounts rank 0's inputs and reads the link from its environment file", f"models/paired/{a.rank_folder('b' * 16, 0, pair_rt)}:/prepared:ro" in pair_text and "EnvironmentFile=%h/.local/state/omarchy/agent-local/pair/paired.env" in pair_text)
+check("the pair unit mounts rank 0's inputs and reads the link from its environment file", f"models/paired/{a.rank_folder('b' * 16, 0, pair_rt)}:/prepared:ro" in pair_text and "EnvironmentFile=%h/.local/state/sigmaos/agent-local/pair/paired.env" in pair_text)
 engine = a._quote(a.ENGINE)
 check("the pair unit starts and stops rank 1 with itself, run by the engine's own path",
       f"ExecStartPre={engine} link-worker start paired" in pair_text and f"ExecStopPost=-{engine} link-worker stop paired" in pair_text
-      and a.ENGINE.startswith("/") and os.path.basename(a.ENGINE) == "omarchy-local-ai", pair_text)
+      and a.ENGINE.startswith("/") and os.path.basename(a.ENGINE) == "sigmaos-local-ai", pair_text)
 check("no unit hook goes through the PATH", "/usr/bin/env" not in pair_text and f"ExecStartPost=-{engine} status --write --started paired" in pair_text)
-# Units an older engine wrote reach it through Omarchy's wrapper on the PATH, or by another engine's
+# Units an older engine wrote reach it through SigmaOS's wrapper on the PATH, or by another engine's
 # path, such as a checkout's; refresh and start point them at the engine running.
 a.write_atomic(a.models_dir() + "/paired.json", "{}")
-for old in ("/usr/bin/env omarchy-models", "/usr/bin/env omarchy-agent-local", '"/home/me/src/omarchy local ai/omarchy-local-ai"'):
+for old in ("/usr/bin/env sigmaos-models", "/usr/bin/env sigmaos-agent-local", '"/home/me/src/sigmaos local ai/sigmaos-local-ai"'):
   a.write_atomic(a.quadlet_path("paired"), pair_text.replace(f"{engine} ", f"{old} "))
   with patch.object(a, "systemctl") as reloaded:
     first = a.repair_unit_hooks()
@@ -493,7 +493,7 @@ for old in ("/usr/bin/env omarchy-models", "/usr/bin/env omarchy-agent-local", '
         first == ["paired"] and second == [] and a._read(a.quadlet_path("paired")) == pair_text.strip() and reloaded.call_count == 1, repr((first, second)))
 # Under the lock: refresh leaves the units alone while another command holds it, as an update may be
 # replacing one, and repairs them once it's free.
-a.write_atomic(a.quadlet_path("paired"), pair_text.replace(f"{engine} ", "/usr/bin/env omarchy-models "))
+a.write_atomic(a.quadlet_path("paired"), pair_text.replace(f"{engine} ", "/usr/bin/env sigmaos-models "))
 import fcntl
 holder = open(os.path.join(a.state_dir(), "lock"), "w")
 fcntl.flock(holder, fcntl.LOCK_EX)
@@ -503,7 +503,7 @@ try:
 except a.LockBusy:
   busy = True
 check("the repair doesn't wait for a held lock when told not to", busy)
-untouched = "omarchy-models" in a._read(a.quadlet_path("paired")) and a.Lock.held == 0
+untouched = "sigmaos-models" in a._read(a.quadlet_path("paired")) and a.Lock.held == 0
 fcntl.flock(holder, fcntl.LOCK_UN)
 holder.close()
 with patch.object(a, "systemctl"):
@@ -538,8 +538,8 @@ check("rank 1 starts on the peer as its user, with the head's command and the sa
       ssh.call_args.args[0] == "bob@10.99.1.2" and headroom.called
       and limits.called and all(flag in worker for flag in ("--read-only", "no-new-privileges", "/dev/infiniband", "f" * 64))
       and worker[worker.index("--cap-drop") + 1] == "all"
-      and f"/home/bob/.local/share/omarchy/agent-local/models/paired/{'e' * 16}:/models:ro" in worker
-      and f"/home/bob/.local/share/omarchy/agent-local/models/paired/{'e' * 16}.rank1:/state" in worker
+      and f"/home/bob/.local/share/sigmaos/agent-local/models/paired/{'e' * 16}:/models:ro" in worker
+      and f"/home/bob/.local/share/sigmaos/agent-local/models/paired/{'e' * 16}.rank1:/state" in worker
       and worker[worker.index("f" * 64) + 1:][:2] == ["server", "serve"] and worker[-4:] == ["--host", "127.0.0.1", "--port", str(a.port_for("paired"))], repr(worker))
 os.unlink(a.pair_setup_path("paired"))
 # Setup copies the image (only when the peer lacks it) and the file set, and makes both ranks' state folders.
@@ -553,7 +553,7 @@ with patch.object(a.subprocess, "run", side_effect=fake_run), patch.object(a.sub
   a.pair_setup("paired", manifest, same_rt, {"peer": "bob@10.99.1.2", "host": "spark2", "home": "/home/bob"})
 rsync = next(argv for argv in ran if argv[0] == "rsync")
 check("setup records the peer and the image by ID", manifest["pair"] == {"peer": "bob@10.99.1.2", "host": "spark2", "home": "/home/bob", "image_id": "f" * 64})
-check("setup copies the file set to the peer, not an image it already has", not save.called and rsync[-1] == f"bob@10.99.1.2:/home/bob/.local/share/omarchy/agent-local/models/paired/{'e' * 16}/")
+check("setup copies the file set to the peer, not an image it already has", not save.called and rsync[-1] == f"bob@10.99.1.2:/home/bob/.local/share/sigmaos/agent-local/models/paired/{'e' * 16}/")
 check("setup makes both ranks' state folders", Path(a.rank_dir("paired", "e" * 16, 0)).is_dir() and any(f"{'e' * 16}.rank1" in call.args[1] for call in ssh.call_args_list))
 # Prepared files are a generation per image and prepare command, so an update never rewrites the running setup's.
 updated = dict(pair_rt, image=pair_rt["image"].replace("a" * 64, "b" * 64))
@@ -595,7 +595,7 @@ with patch.object(a.subprocess, "run", side_effect=fake_prepare), patch.object(a
   raises("a peer without room for the files and prepared inputs stops setup first", lambda: a.pair_setup("paired", {"fileset": "e" * 16, "files": [{"size": 10 * 2**30}]}, big, {"peer": "10.99.1.2", "host": "spark2", "home": "/home/bob"}), "spark2 has 50 GiB free")
 measured = disk.call_args_list[0].args[1].split("du -sbc ", 1)[1].split(" 2>")[0]
 check("the peer credits only the file set and the current generation as already there",
-      shlex.split(measured) == [f"/home/bob/.local/share/omarchy/agent-local/models/paired/{'e' * 16}", a.rank_dir("paired", "e" * 16, 1, "/home/bob", big)], measured)
+      shlex.split(measured) == [f"/home/bob/.local/share/sigmaos/agent-local/models/paired/{'e' * 16}", a.rank_dir("paired", "e" * 16, 1, "/home/bob", big)], measured)
 check("nothing is prepared or copied when the disk check fails", not [argv for argv in ran if "prep" in argv or argv[:1] == ["rsync"]], repr(ran))
 check("prepare containers are named for their recipe and rank", "--name" in prepares[0] and a.prepare_name("paired", 0) in prepares[0] and a.prepare_name("paired", 1) in " ".join(prepares[1]))
 with patch.object(a.subprocess, "run", return_value=SimpleNamespace(returncode=0, stdout="", stderr="")) as local, patch.object(a, "pair_ssh") as remote, patch.object(a, "known_models", return_value=[]):
@@ -605,7 +605,7 @@ check("remove stops a prepare a cancelled setup left running, here and on the pe
 check("the pair unit keeps the container restrictions", all(line in pair_text for line in ("ReadOnly=true", "DropCapability=all", "NoNewPrivileges=true", "AddDevice=/dev/infiniband")))
 if generator:
   quadlets = Path(a.quadlet_dir())
-  (quadlets / "omarchy-agent-local.container").write_text(pair_text)
+  (quadlets / "sigmaos-agent-local.container").write_text(pair_text)
   result = subprocess.run([generator, "--user", "--dryrun"], env=dict(os.environ, QUADLET_UNIT_DIRS=str(quadlets)), capture_output=True, text=True)
   check("Quadlet accepts the pair unit", result.returncode == 0 and "--network host" in result.stdout.replace("=", " "), result.stdout[-2000:] + result.stderr)
 scope = {}
@@ -667,15 +667,15 @@ with patch.object(a, "cable_neighbors", return_value=["fe80::2%enp1"]), patch.ob
      patch.object(a.subprocess, "run", return_value=SimpleNamespace(returncode=0, stdout="", stderr="")) as sent:
   a.link_notify(pair_profile)
   a.link_notify(pair_profile)
-notices = [call.args[0] for call in sent.call_args_list if call.args and call.args[0][:1] == ["omarchy-notification-send"]]
-check("a newly cabled Spark is announced once, with link setup as its action", len(notices) == 1 and notices[0][-1] == "omarchy-models link setup", repr(notices))
+notices = [call.args[0] for call in sent.call_args_list if call.args and call.args[0][:1] == ["sigmaos-notification-send"]]
+check("a newly cabled Spark is announced once, with link setup as its action", len(notices) == 1 and notices[0][-1] == "sigmaos-models link setup", repr(notices))
 os.unlink(os.path.join(a.state_dir(), "link-notified"))
 # A refresh that found the Spark first doesn't stop the announcement.
 with patch.object(a, "cable_neighbors", return_value=["fe80::3%enp1"]), patch.object(a, "mdns_names", return_value={}):
   a.link_probe(pair_profile)
   with patch.object(a.subprocess, "run", return_value=SimpleNamespace(returncode=0, stdout="", stderr="")) as sent:
     a.link_notify(pair_profile)
-check("a Spark a refresh found first is still announced", any(c.args and c.args[0][:1] == ["omarchy-notification-send"] for c in sent.call_args_list))
+check("a Spark a refresh found first is still announced", any(c.args and c.args[0][:1] == ["sigmaos-notification-send"] for c in sent.call_args_list))
 os.unlink(os.path.join(a.state_dir(), "link-notified"))
 # A send that failed (no notification daemon yet, say) is tried again next time.
 with patch.object(a, "cable_neighbors", return_value=["fe80::4%enp1"]), patch.object(a, "mdns_names", return_value={}):
@@ -683,7 +683,7 @@ with patch.object(a, "cable_neighbors", return_value=["fe80::4%enp1"]), patch.ob
     a.link_notify(pair_profile)
   with patch.object(a.subprocess, "run", return_value=SimpleNamespace(returncode=0, stdout="", stderr="")) as sent:
     a.link_notify(pair_profile)
-check("a failed announcement is tried again", any(c.args and c.args[0][:1] == ["omarchy-notification-send"] for c in sent.call_args_list))
+check("a failed announcement is tried again", any(c.args and c.args[0][:1] == ["sigmaos-notification-send"] for c in sent.call_args_list))
 os.unlink(os.path.join(a.state_dir(), "link-notified"))
 os.unlink(a.link_path())
 # The parsers read what the tools print.
@@ -707,7 +707,7 @@ with patch.object(a, "known_models", return_value=[]), patch.object(a, "installi
   linked = a.status_record(SimpleNamespace(version="test", best={}, recipes={}), dict(pair_profile, pair={"host": "spark2"}))["link"]
 check("status shows a recorded pair as linked, not a stale offer", linked == {"state": "linked", "host": "spark2"}, repr(linked))
 os.unlink(a.link_path())
-check("the cable hook parses", subprocess.run(["bash", "-n", os.path.join(os.environ["ENGINE_ROOT"], "system/90-omarchy-local-ai-link")]).returncode == 0)
+check("the cable hook parses", subprocess.run(["bash", "-n", os.path.join(os.environ["ENGINE_ROOT"], "system/90-sigmaos-local-ai-link")]).returncode == 0)
 
 # A model that stopped unexpectedly says why: this start's own recorded reason, else the
 # server's last error line, else systemd's result.
@@ -747,7 +747,7 @@ check("logs shows a failed setup's saved reason", printed[:1] == ["Last error: D
 check("a failed first paired start still shows rank 1's log", "rank1 failed" in printed, repr(printed))
 os.unlink(a.installing_path("crashy"))
 
-# The default root must work without an Omarchy checkout or a catalog override.
+# The default root must work without an SigmaOS checkout or a catalog override.
 check("installed catalog loads and validates from the engine directory", not a.load_catalog().errors() and a.load_catalog().root == os.environ["ENGINE_ROOT"])
 root = Path(os.environ["HOME"])
 repo = root / "catalog-fixture"
@@ -761,15 +761,15 @@ write_toml(repo / "runtimes/server.toml", runtime)
 write_toml(repo / "recipes/model.toml", recipe)
 write_toml(repo / "reviews/server.toml", {"image": runtime["image"], "publisher": "Fixture", "reviewer": "Tester", "date": "2026-01-01", "license_url": "https://example.test/license", "license_sha256": "a" * 64, "checked": ["key", "network"]})
 write_toml(repo / "measurements/model.toml", {"ctx": 4096})
-os.environ["OMARCHY_LOCAL_AI_CATALOG"] = str(repo)
+os.environ["SIGMAOS_LOCAL_AI_CATALOG"] = str(repo)
 check("catalog root can be overridden", a.load_catalog().root == str(repo))
 write_toml(repo / "catalog.toml", {"schema": 999})
 raises("invalid installed catalog is rejected", a.load_catalog, "failed validation")
 write_toml(repo / "catalog.toml", {"schema": 1})
 # The package command follows /usr/bin-style symlinks to find its engine.
-link = root / "bin/omarchy-local-ai"
+link = root / "bin/sigmaos-local-ai"
 link.parent.mkdir()
-link.symlink_to(Path(os.environ["ENGINE_ROOT"]) / "omarchy-local-ai")
+link.symlink_to(Path(os.environ["ENGINE_ROOT"]) / "sigmaos-local-ai")
 result = subprocess.run([str(link), "validate", os.environ["ENGINE_ROOT"]], cwd=root, capture_output=True, text=True)
 check("entry script imports its engine through a symlink", result.returncode == 0, result.stdout + result.stderr)
 with patch.object(a, "machine_profile", return_value=profile), patch.object(a, "running_models", return_value=set()), patch.object(a, "known_models", return_value=[]):
@@ -930,14 +930,14 @@ with patch.object(a, "known_models", return_value=["alpha", "beta"]), patch.obje
   a.sync_pi_extension()
   name, provider = pi_registered(pi_ext)
   urls = {m["id"]: m["baseUrl"] for m in provider["models"]}
-  check("pi's extension registers the omarchy-local provider", name == "omarchy-local" == a.OVERLAY_PROVIDER)
+  check("pi's extension registers the sigmaos-local provider", name == "sigmaos-local" == a.OVERLAY_PROVIDER)
   check("pi's extension lists every model set up at its own port", urls == {"alpha": a.endpoint("alpha"), "beta": a.endpoint("beta")} and urls["alpha"] != urls["beta"], repr(urls))
   check("pi's extension reads the key from its file", provider["apiKey"] == "!cat -- " + shlex.quote(a.key_path()))
   check("pi's extension carries each model's context and input", [(m["contextWindow"], m["input"]) for m in provider["models"]] == [(4096, ["text", "image"]), (8192, ["text"])])
   with patch.object(a, "resolve_model", return_value=pi_set_up["beta"]):
     path, overlay_name, overlay_model = a.pi_overlay("beta")
   name, provider = pi_registered(path)
-  check("a local launch overlay is the same provider, the launched model first and the rest after", (name, overlay_name, overlay_model) == ("omarchy-local", "omarchy-local", "beta") and [m["id"] for m in provider["models"]] == ["beta", "alpha"])
+  check("a local launch overlay is the same provider, the launched model first and the rest after", (name, overlay_name, overlay_model) == ("sigmaos-local", "sigmaos-local", "beta") and [m["id"] for m in provider["models"]] == ["beta", "alpha"])
   mtime = pi_ext.stat().st_mtime_ns
   a.sync_pi_extension()
   check("an unchanged list leaves pi's extension alone", pi_ext.stat().st_mtime_ns == mtime)
@@ -1161,11 +1161,11 @@ with patch.object(a, "systemctl", return_value=SimpleNamespace(returncode=3)), p
 check("a detached setup runs use in its own user unit", argv[:3] == ["systemd-run", "--user", "--collect"] and f"--unit={a.install_unit(rid)}" in argv and argv[-4:-2] == ["use", rid] and argv[-2:] == ["--ctx", "8192"], " ".join(argv))
 check("a detached setup is listed before its unit starts", a.load_installing(rid)["phase"] == "waiting")
 a.clear_installing(rid)
-with patch.dict(os.environ, {"HF_TOKEN": "hf_secret_value", "OMARCHY_LOCAL_AI_CATALOG": "relative/catalog"}), patch.object(a, "systemctl", return_value=SimpleNamespace(returncode=3)), patch.object(a, "load_model", return_value=None), patch.object(a.subprocess, "run", return_value=SimpleNamespace(returncode=0, stdout="", stderr="")) as run:
+with patch.dict(os.environ, {"HF_TOKEN": "hf_secret_value", "SIGMAOS_LOCAL_AI_CATALOG": "relative/catalog"}), patch.object(a, "systemctl", return_value=SimpleNamespace(returncode=3)), patch.object(a, "load_model", return_value=None), patch.object(a.subprocess, "run", return_value=SimpleNamespace(returncode=0, stdout="", stderr="")) as run:
   a.detach_use(rid, SimpleNamespace(ctx=None, gpu=None, seed=None), cat.recipes[rid])
   argv, env = run.call_args.args[0], run.call_args.kwargs["env"]
 check("a detached setup never puts the token on a command line", not any("hf_secret_value" in arg for arg in argv) and "--setenv=HF_TOKEN" in argv and env["HF_TOKEN"] == "hf_secret_value")
-check("a detached setup gets the catalog as an absolute path", env["OMARCHY_LOCAL_AI_CATALOG"] == os.path.abspath("relative/catalog"))
+check("a detached setup gets the catalog as an absolute path", env["SIGMAOS_LOCAL_AI_CATALOG"] == os.path.abspath("relative/catalog"))
 a.clear_installing(rid)
 
 # Refresh shares one catalog/profile across both caches.
@@ -1199,7 +1199,7 @@ check("a peer's listing keeps only known states and measurements", clean["models
 check("a peer's listing keeps a known architecture and drops any other", clean["models"][0]["architecture"] == "moe" and clean["models"][1]["architecture"] == "")
 check("a peer's reply cap is kept within its context, and a missing one is the default",
       clean["models"][0]["max_tokens"] == 262144 and clean["models"][1]["max_tokens"] == a.DEFAULT_MAX_OUTPUT_TOKENS)
-raises("a listing of another schema is refused", lambda: a.clean_listing({"schema": 2, "models": []}, "box"), "Not an Omarchy")
+raises("a listing of another schema is refused", lambda: a.clean_listing({"schema": 2, "models": []}, "box"), "Not an SigmaOS")
 check("a number too big for a float is no number", a._number(10 ** 400) is None)
 class Huge:
   status = 200
@@ -1330,7 +1330,7 @@ a.write_atomic(a.remote_key_path("away"), "k" * 32, mode=0o600)
 a.write_atomic(os.path.join(a.remotes_dir(), "away.json"), json.dumps({"host": "away", "dns": "away.tail.ts.net", "ssh": "away"}))
 raises("a network model is named host/recipe", lambda: a.split_remote_id("box/../x"), "host/recipe")
 raises("an SSH target can't smuggle options", lambda: a.ssh_command({"ssh": "-oProxyCommand=x", "dns": ""}, "share", "--export"), "Not an SSH target")
-check("remote commands run the engine by its own command, quoted", a.ssh_command({"ssh": "box", "dns": "box.tail.ts.net"}, "share", "--export")[-2:] == ["box", "omarchy-local-ai share --export"])
+check("remote commands run the engine by its own command, quoted", a.ssh_command({"ssh": "box", "dns": "box.tail.ts.net"}, "share", "--export")[-2:] == ["box", "sigmaos-local-ai share --export"])
 
 # A paired, running remote model becomes an overlay with its own provider.
 a.write_atomic(a.remote_key_path("box"), "b" * 32, mode=0o600)
@@ -1338,8 +1338,8 @@ a.write_atomic(os.path.join(a.remotes_dir(), "box.json"), json.dumps({"host": "b
 with patch.object(a, "fetch_listing", return_value=("online", clean, "")):
   path, provider, model = a.pi_overlay("box/big-model")
   source = open(path).read()
-  check("a remote pi overlay points at the host's tailnet endpoint and key", provider == "omarchy-local-box" and model == "big-model" and "https://box.tail.ts.net/local-ai/big-model/v1" in source and a.remote_key_path("box") in source and "b" * 32 not in source)
-  oc = json.loads(open(a.opencode_overlay("box/big-model")[0]).read())["provider"]["omarchy-local-box"]
+  check("a remote pi overlay points at the host's tailnet endpoint and key", provider == "sigmaos-local-box" and model == "big-model" and "https://box.tail.ts.net/local-ai/big-model/v1" in source and a.remote_key_path("box") in source and "b" * 32 not in source)
+  oc = json.loads(open(a.opencode_overlay("box/big-model")[0]).read())["provider"]["sigmaos-local-box"]
   check("a remote OpenCode overlay keeps the model's context and inputs", oc["models"]["big-model"]["limit"]["context"] == 262144 and oc["models"]["big-model"]["attachment"])
   raises("a remote model that isn't running can't be launched", lambda: a.pi_overlay("box/odd-state"), "isn't running")
 raises("an unpaired host's model can't be launched", lambda: a.pi_overlay("plain/x"), "isn't paired")
@@ -1355,19 +1355,19 @@ with patch.object(a, "known_models", return_value=[]):
   a.sync_pi_extension()
   registered = open(a.pi_extension_path()).read()
   check("pi's extension lists a paired host's models under its own provider and key, offline ones too",
-        registered.count("pi.registerProvider(") == 1 and '"omarchy-local-box"' in registered and '"big-model"' in registered and '"odd-state"' in registered
+        registered.count("pi.registerProvider(") == 1 and '"sigmaos-local-box"' in registered and '"big-model"' in registered and '"odd-state"' in registered
         and "https://box.tail.ts.net/local-ai/big-model/v1" in registered and a.remote_key_path("box") in registered and "b" * 32 not in registered)
   check("pi's extension leaves out an unpaired host's models", "plain" not in registered)
   with patch.object(a, "fetch_listing", return_value=("online", clean, "")):
     source = open(a.pi_overlay("box/big-model")[0]).read()
   check("a remote pi overlay keeps the rest of its host's models, the launched one first",
-        source.index('"big-model"') < source.index('"odd-state"') and "omarchy-local\"," not in source)
+        source.index('"big-model"') < source.index('"odd-state"') and "sigmaos-local\"," not in source)
   # Qwen Code is launched with the endpoint and model, and reads the key itself.
   with patch.object(a, "fetch_listing", return_value=("online", clean, "")):
     path, provider, model = a.qwen_overlay("box/big-model")
   qwen = json.loads(open(path).read())
   check("a Qwen Code overlay carries the endpoint, model, limits and key file, never the key",
-        (provider, model) == ("omarchy-local-box", "big-model") and qwen["baseUrl"] == "https://box.tail.ts.net/local-ai/big-model/v1"
+        (provider, model) == ("sigmaos-local-box", "big-model") and qwen["baseUrl"] == "https://box.tail.ts.net/local-ai/big-model/v1"
         and qwen["model"] == "big-model" and qwen["maxTokens"] == 262144
         and qwen["keyFile"] == a.remote_key_path("box") and qwen["contextWindow"] == 262144 and "b" * 32 not in open(path).read())
   with patch.object(a, "survey_network", return_value={"hosts": {}, "models": {}}):
@@ -1515,7 +1515,7 @@ model.shutdown()
 # ---- image models
 
 # An image runtime: sd-server names no model, so it maps no alias, and takes a text encoder and a VAE.
-sd_rt = {"image": "registry.example/test/sd@sha256:" + "d" * 64, "tier": "omarchy", "api": "sdcpp", "port": 1234,
+sd_rt = {"image": "registry.example/test/sd@sha256:" + "d" * 64, "tier": "sigmaos", "api": "sdcpp", "port": 1234,
          "health": {"probe": ["curl", "http://127.0.0.1:1234/sdcpp/v1/models/status"]}, "command": ["sd-server"],
          "reserved": ["--listen-port", "SD_API_KEY"], "run": {"devices": ["render"], "tmpfs": "/tmp"}, "gpus": ["amd"],
          "inputs": {"model": {"arg": "--diffusion-model"}, "text_encoder": {"arg": "--llm"}, "vae": {"arg": "--vae"}, "key": {"env": "SD_API_KEY"}}}
@@ -1671,7 +1671,7 @@ os.unlink(a.model_manifest_path("picture"))
 
 # A music model runs on acestep.cpp's ace-server, which takes the folder holding its models and
 # loads one only when asked for a song: it's ready when it has found every model a song takes.
-ace_rt = {"image": "registry.example/test/ace@sha256:" + "e" * 64, "tier": "omarchy", "api": "acestep", "port": 8085,
+ace_rt = {"image": "registry.example/test/ace@sha256:" + "e" * 64, "tier": "sigmaos", "api": "acestep", "port": 8085,
           "health": {"probe": ["curl", "http://127.0.0.1:8085/health"]}, "command": ["ace-server"],
           "reserved": ["--port", "ACE_API_KEY"], "run": {"devices": ["render"], "tmpfs": "/tmp"}, "gpus": ["amd"],
           "inputs": {"model": {"arg": "--models"}, "key": {"env": "ACE_API_KEY"}}}

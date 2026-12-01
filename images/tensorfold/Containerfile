@@ -1,4 +1,4 @@
-# TensorFold's native server (tensorfold-native) from its signed upstream release, for omarchy-local-ai.
+# TensorFold's native server (tensorfold-native) from its signed upstream release, for sigmaos-local-ai.
 # Nothing is compiled from TensorFold here: the release archive is fetched, checked against the
 # SHA-256 the release publishes, and unpacked. Its CUDA kernels are embedded in the executable and the
 # NVIDIA driver's libcuda arrives through the CDI spec at run time, so the image carries no CUDA toolkit.
@@ -97,7 +97,7 @@ COPY --from=webp /tmp/libwebp-1.6.0/COPYING /opt/tensorfold/LICENSES/libwebp-COP
 COPY --from=webp /tmp/libwebp-1.6.0/PATENTS /opt/tensorfold/LICENSES/libwebp-PATENTS
 COPY --from=cublas /opt/cuda/lib /opt/cuda/lib
 COPY --from=cublas /opt/cuda/NVIDIA-CUDA-EULA.txt /opt/tensorfold/LICENSES/NVIDIA-CUDA-EULA-cuBLAS.txt
-# The root file system is read only under omarchy-local-ai; the server's caches go to the tmpfs /tmp.
+# The root file system is read only under sigmaos-local-ai; the server's caches go to the tmpfs /tmp.
 ENV PATH=/opt/tensorfold/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
     HOME=/tmp \
     XDG_CACHE_HOME=/tmp/cache \
@@ -115,6 +115,6 @@ ENV TF_FLASHNEXT_CHUNK_SOLO=3072
 ENV TENSORFOLD_MEMORY_RESERVE_GIB=9
 LABEL org.opencontainers.image.title="tensorfold" \
       org.opencontainers.image.version="${TF_VERSION}" \
-      org.opencontainers.image.source="https://github.com/omacom/omarchy-local-ai" \
+      org.opencontainers.image.source="https://github.com/omacom/sigmaos-local-ai" \
       org.opencontainers.image.licenses="Apache-2.0 AND MIT AND BSD-3-Clause AND IJG AND Zlib AND LicenseRef-NVIDIA-CUDA-EULA" \
-      org.opencontainers.image.description="TensorFold ${TF_VERSION} native server (upstream signed release) for omarchy-local-ai"
+      org.opencontainers.image.description="TensorFold ${TF_VERSION} native server (upstream signed release) for sigmaos-local-ai"

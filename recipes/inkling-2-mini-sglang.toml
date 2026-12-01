@@ -26,7 +26,7 @@ files = ["*.safetensors", "*.json", "*.jinja", "tiktoken/*"]
 dest = "model"
 model = "."
 
-# Measured on a DGX Spark running the Omarchy desktop. SGLang takes 45% of the memory up front for the
+# Measured on a DGX Spark running the SigmaOS desktop. SGLang takes 45% of the memory up front for the
 # weights, the CUDA graphs and one shared K/V pool of about 518K tokens, the cookbook's setting: 61.4 GiB,
 # which left 55 GiB free beside the desktop. The model takes 1M tokens; the cookbook, like this, serves 262K.
 [[variant]]

@@ -1,6 +1,6 @@
-"""Local models for Omarchy agents: recipes from the packaged catalog, run as Podman Quadlet units.
+"""Local models for SigmaOS agents: recipes from the packaged catalog, run as Podman Quadlet units.
 
-The catalog (omacom/omarchy-local-ai) chooses what runs: recipes, runtime definitions and the
+The catalog (omacom/sigmaos-local-ai) chooses what runs: recipes, runtime definitions and the
 per-machine recommendation in best.toml. This module owns the boundary every choice runs inside:
 an internal network with no egress, a read-only root, dropped capabilities, allowlisted devices
 and limits, the key as a Podman secret, typed unit generation, and post-start checks that the
@@ -31,12 +31,12 @@ import urllib.request
 
 SCHEMA = 1
 BASE_PORT = 11435
-UNIT_PREFIX = "omarchy-agent-local-model-"
-NETWORK_UNIT = "omarchy-agent-local.network"
-NETWORK_NAME = "omarchy-agent-local"
-SECRET = "omarchy-agent-local-key"
-KEY_ENV = "OMARCHY_LOCAL_KEY"
-KEY_PLACEHOLDER = "@OMARCHY_LOCAL_KEY@"
+UNIT_PREFIX = "sigmaos-agent-local-model-"
+NETWORK_UNIT = "sigmaos-agent-local.network"
+NETWORK_NAME = "sigmaos-agent-local"
+SECRET = "sigmaos-agent-local-key"
+KEY_ENV = "SIGMAOS_LOCAL_KEY"
+KEY_PLACEHOLDER = "@SIGMAOS_LOCAL_KEY@"
 RESERVE_GIB = 8
 NOT_ENOUGH_MEMORY = "Not enough memory to start model"
 RAM_CLASSES = (32, 64, 96, 128, 192, 256, 512)
@@ -77,15 +77,15 @@ def home():
 
 
 def state_dir():
-  return os.path.join(home(), ".local", "state", "omarchy", "agent-local")
+  return os.path.join(home(), ".local", "state", "sigmaos", "agent-local")
 
 
 def data_dir():
-  return os.path.join(home(), ".local", "share", "omarchy", "agent-local")
+  return os.path.join(home(), ".local", "share", "sigmaos", "agent-local")
 
 
 def config_dir():
-  return os.path.join(home(), ".config", "omarchy", "agent-local")
+  return os.path.join(home(), ".config", "sigmaos", "agent-local")
 
 
 def quadlet_dir():
@@ -155,7 +155,7 @@ def meminfo():
 
 def platform_name():
   try:
-    return subprocess.run(["omarchy-hw-platform"], capture_output=True, text=True, timeout=10).stdout.strip() or "x86"
+    return subprocess.run(["sigmaos-hw-platform"], capture_output=True, text=True, timeout=10).stdout.strip() or "x86"
   except (OSError, subprocess.SubprocessError):
     return "x86"
 

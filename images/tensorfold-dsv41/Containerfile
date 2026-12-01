@@ -1,5 +1,5 @@
 # DeepSeek-V4.1-Flash-1017 across two DGX Sparks (tensor parallel, TP=2) on TensorFold's native Zig engine, for
-# omarchy-local-ai's paired-Spark runtime. One image serves both ranks.
+# sigmaos-local-ai's paired-Spark runtime. One image serves both ranks.
 #
 # What is in it, each pinned:
 # - BertholomusAI's TensorFold fork, branch deepseek-v41-zig at TF_REF, with every patch in zig/patches of
@@ -8,7 +8,7 @@
 # - The same fork's deepseek-v41-zig-tp4 branch at INPUTS_REF with the recipe's zig/patches-inputs, of which only tf-dsv41-rank-cache
 #   (a rank's weight file from the checkpoint, no GPU) and the token-map, RoPE and image-bias scripts are kept.
 # - BertholomusAI's kernel kit (kit/ of deepseek-v4.1-tensorfold-tp2-2xgb10 at KIT_REF) in /opt/tensorfold/kit; the
-#   RoPE tables and image routing bias it lacks are made from the checkpoint by /opt/omarchy/prepare.
+#   RoPE tables and image routing bias it lacks are made from the checkpoint by /opt/sigmaos/prepare.
 # - The recipe's chat template, which the checkpoint does not ship as Jinja.
 #
 # It builds on NVIDIA's PyTorch container: its CUDA toolchain compiles the kernels, its NCCL, cuBLAS and libibverbs are
@@ -86,14 +86,14 @@ RUN git init -q /kit && cd /kit && git remote add origin "${KIT_REPO}" && \
     cp LICENSE /opt/tensorfold/share/doc/tensorfold/LICENSE-kit && \
     mv kit /opt/tensorfold/kit && rm -rf /kit
 
-RUN install -D -m 0644 /recipe/model/chat_template.jinja /opt/omarchy/chat_template.jinja && \
+RUN install -D -m 0644 /recipe/model/chat_template.jinja /opt/sigmaos/chat_template.jinja && \
     cp /recipe/LICENSE /opt/tensorfold/share/doc/tensorfold/LICENSE-recipe && rm -rf /recipe
-COPY --chmod=755 scripts/prepare /opt/omarchy/prepare
+COPY --chmod=755 scripts/prepare /opt/sigmaos/prepare
 ARG TF_REF
 ARG INPUTS_REF
 ARG KIT_REF
 ARG RECIPE_REF
-LABEL org.omarchy.tf.ref=${TF_REF} org.omarchy.tf.inputs=${INPUTS_REF} org.omarchy.tf.kit=${KIT_REF} org.omarchy.tf.recipe=${RECIPE_REF}
+LABEL org.sigmaos.tf.ref=${TF_REF} org.sigmaos.tf.inputs=${INPUTS_REF} org.sigmaos.tf.kit=${KIT_REF} org.sigmaos.tf.recipe=${RECIPE_REF}
 ENV PATH=/opt/tensorfold/native/bin:/opt/tensorfold/bin:${PATH} \
     HOME=/tmp XDG_CACHE_HOME=/tmp/.cache TENSORFOLD_NO_UPDATE_CHECK=1 HF_HUB_OFFLINE=1
 WORKDIR /tmp

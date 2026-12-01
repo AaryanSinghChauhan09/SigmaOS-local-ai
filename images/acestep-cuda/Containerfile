@@ -1,5 +1,5 @@
 # acestep.cpp's ace-server, built with CUDA for NVIDIA's unified-memory ARM
-# machines (GB10, N1x), as omarchy-local-ai runs it. Built from
+# machines (GB10, N1x), as sigmaos-local-ai runs it. Built from
 # ServeurpersoCom/acestep.cpp at the same pinned commit as the Vulkan image,
 # with its API key patch and one of its own: weights reach the GPU through
 # ordinary memory, since NVIDIA's driver copies from the model file's mapping
@@ -52,8 +52,8 @@ RUN ldconfig
 COPY --from=build /build/ace-server /usr/bin/ace-server
 COPY --from=build /licenses /usr/share/licenses/acestep.cpp
 COPY patches/ /usr/share/doc/acestep.cpp/patches/
-LABEL org.opencontainers.image.source="https://github.com/omacom/omarchy-local-ai"
-LABEL org.opencontainers.image.description="acestep.cpp's ace-server, built with CUDA for omarchy-local-ai"
+LABEL org.opencontainers.image.source="https://github.com/omacom/sigmaos-local-ai"
+LABEL org.opencontainers.image.description="acestep.cpp's ace-server, built with CUDA for sigmaos-local-ai"
 LABEL org.opencontainers.image.licenses="MIT"
 EXPOSE 8085
 CMD ["ace-server", "--host", "0.0.0.0", "--port", "8085", "--models", "/models"]

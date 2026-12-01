@@ -24,7 +24,7 @@ license = "other (Tencent Hy License 1.0, see the model card)"
 files = ["Hy4-flash-SPARK-4Bit-Fast.gguf", "mmproj-Hy4-flash-bf16.gguf"]
 model = "Hy4-flash-SPARK-4Bit-Fast.gguf"
 
-# Measured on a DGX Spark running the Omarchy desktop: 95.5 GiB at load, 97 at peak with a 185K-token
+# Measured on a DGX Spark running the SigmaOS desktop: 95.5 GiB at load, 97 at peak with a 185K-token
 # prompt, which still leaves 19 GiB free. The KV cache for the whole window is set aside at load.
 [[variant]]
 ctx = 196608

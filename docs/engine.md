@@ -1,9 +1,9 @@
 # Local model engine contract
 
-`omarchy-local-ai` installs the engine and catalog together; Omarchy routes
-`omarchy models <command>` to it. The engine reads the catalog beside
+`sigmaos-local-ai` installs the engine and catalog together; SigmaOS routes
+`sigmaos models <command>` to it. The engine reads the catalog beside
 `agent_local.py`, following the entry script's symlink. Developers can select a
-checkout catalog with `OMARCHY_LOCAL_AI_CATALOG`.
+checkout catalog with `SIGMAOS_LOCAL_AI_CATALOG`.
 
 ## Trust boundary
 
@@ -110,7 +110,7 @@ how fast, rewritten twice a second. Once activation begins, the pending row
 of an activating model replaces it, and the record goes when the manifest is
 saved. A failed setup keeps its record, with the reason as `error`, until
 `remove` dismisses it. `use --detach` resolves and checks the recipe, then
-runs the setup in the transient user unit `omarchy-agent-local-use-<recipe>`,
+runs the setup in the transient user unit `sigmaos-agent-local-use-<recipe>`,
 so it outlives the panel or terminal that asked for it. `remove` of a setup in
 progress cancels it, stopping that unit or the terminal's `use` process, and
 drops what it fetched.
@@ -170,7 +170,7 @@ nvidia-cdi-refresh, lets the peer's user linger, and gives cable ports without a
 address one /24 per PCIe link (10.99.N.1 here, .2 there, MTU 9000) through
 NetworkManager (finishing a half-addressed cable on a re-run), and where ufw is active
 lets in, on each rail port the ranks use, only the other end's address (the ranks'
-rendezvous and NCCL sockets), ahead of Omarchy's SSH rate limit. `use` of a paired recipe:
+rendezvous and NCCL sockets), ahead of SigmaOS's SSH rate limit. `use` of a paired recipe:
 
 1. materializes the file set here, as for any recipe;
 2. runs the runtime's `prepare` command for rank 0 in a container without network,
@@ -182,7 +182,7 @@ rendezvous and NCCL sockets), ahead of Omarchy's SSH rate limit. `use` of a pair
 The head unit runs rank 0. Its `ExecStartPre` (`link-worker start`) reads the link as
 it is now (each side's netdev, address, RoCE devices and the RoCE v2 GID index of its
 IPv4 address), checks the peer's free memory, writes the unit's environment file and
-starts rank 1 on the peer as `omarchy-agent-local-model-<recipe>-rank1`; its
+starts rank 1 on the peer as `sigmaos-agent-local-model-<recipe>-rank1`; its
 `ExecStopPost` stops it. Start, stop and the panel treat the pair as one model.
 Admission checks free memory on both machines. `remove` also removes the peer's
 container, files and, when no other paired recipe uses it, its image; while the peer
@@ -195,19 +195,19 @@ Paths are relative to the user's home. JSON caches are atomically replaced.
 
 | Path | Purpose |
 | --- | --- |
-| `.local/state/omarchy/agent-local/models/<recipe>.json` | One current resolved manifest: schema, recipe/runtime IDs and definitions, profile, GPU, variant, image, files, roles, required fileset, creation time, optional observations and unchecked flag. Its existence means installed. |
-| `.local/state/omarchy/agent-local/status.json` | Current model state and recommendation; shape below. |
-| `.local/state/omarchy/agent-local/list.json` | Array of recipe cards; shape below. |
-| `.local/state/omarchy/agent-local/ports.json`, `last` | Stable port assignments and last started text recipe. |
-| `.local/state/omarchy/agent-local/loads/`, `stops/`, `removal_rate` | Measured progress timings. |
-| `.local/state/omarchy/agent-local/errors/`, `removing/` | Per-model error and removal prediction. |
-| `.local/state/omarchy/agent-local/installing/<recipe>.json` | A first setup in progress or failed: name, kind, vendor, phase, bytes, speed, start, error and the `use` process id. |
-| `.local/state/omarchy/agent-local/pair.json`, `pair/<recipe>.env` | The detected peer (address, host name, home, RAM); a paired unit's link environment, written at each start. |
-| `.local/state/omarchy/agent-local/lock`, `status.lock` | Lifecycle admission and status snapshot locks. |
-| `.local/share/omarchy/agent-local/blobs/`, `models/` | Shared blob store and immutable file sets. |
-| `.config/containers/systemd/omarchy-agent-local-model-<recipe>.container` | Generated unit; shared `omarchy-agent-local.network` defines the internal network. |
-| `.config/omarchy/agent-local/key`, `overlays/` | Private API key and per-recipe client overlays. |
-| `.pi/agent/extensions/omarchy-local.ts` | Pi's standing providers for every model set up or paired, where pi is installed. |
+| `.local/state/sigmaos/agent-local/models/<recipe>.json` | One current resolved manifest: schema, recipe/runtime IDs and definitions, profile, GPU, variant, image, files, roles, required fileset, creation time, optional observations and unchecked flag. Its existence means installed. |
+| `.local/state/sigmaos/agent-local/status.json` | Current model state and recommendation; shape below. |
+| `.local/state/sigmaos/agent-local/list.json` | Array of recipe cards; shape below. |
+| `.local/state/sigmaos/agent-local/ports.json`, `last` | Stable port assignments and last started text recipe. |
+| `.local/state/sigmaos/agent-local/loads/`, `stops/`, `removal_rate` | Measured progress timings. |
+| `.local/state/sigmaos/agent-local/errors/`, `removing/` | Per-model error and removal prediction. |
+| `.local/state/sigmaos/agent-local/installing/<recipe>.json` | A first setup in progress or failed: name, kind, vendor, phase, bytes, speed, start, error and the `use` process id. |
+| `.local/state/sigmaos/agent-local/pair.json`, `pair/<recipe>.env` | The detected peer (address, host name, home, RAM); a paired unit's link environment, written at each start. |
+| `.local/state/sigmaos/agent-local/lock`, `status.lock` | Lifecycle admission and status snapshot locks. |
+| `.local/share/sigmaos/agent-local/blobs/`, `models/` | Shared blob store and immutable file sets. |
+| `.config/containers/systemd/sigmaos-agent-local-model-<recipe>.container` | Generated unit; shared `sigmaos-agent-local.network` defines the internal network. |
+| `.config/sigmaos/agent-local/key`, `overlays/` | Private API key and per-recipe client overlays. |
+| `.pi/agent/extensions/sigmaos-local.ts` | Pi's standing providers for every model set up or paired, where pi is installed. |
 
 `status.json` is `{models: {<recipe>: <model>}, last, ram_total_gib, best,
 link}`. `last` and `best` may be null, and name text models only. `link` is what the
@@ -215,7 +215,7 @@ ConnectX-7 cable shows: `{state: "none"}`, `{state: "linked", host}`, or, for an
 Spark answering on the cable's IPv6 link-local all-nodes address before `link setup`,
 `{state: "available", address, host}` (`host` from mDNS, may be null). `refresh` and
 `link` probe it; `link setup` with no peer named sets up the available one. The
-package installs [system/90-omarchy-local-ai-link](../system/90-omarchy-local-ai-link)
+package installs [system/90-sigmaos-local-ai-link](../system/90-sigmaos-local-ai-link)
 to `/etc/NetworkManager/dispatcher.d/`: when a ConnectX-7 port comes up it runs
 `link notify` for each logged-in user, which announces a newly available Spark once,
 with a notification whose action opens `link setup` in a terminal. Each model contains:
@@ -262,8 +262,8 @@ terminal from a failure's error line. Units call `status --write`
 with `--started <recipe>` or `--stopped <recipe>` from their hooks. The hooks, the share proxy and
 detached setups run the engine by the path of its own entry script, never through the PATH, which a
 systemd user manager needn't share with the desktop; `refresh` and `start` point the hooks of units
-an older engine wrote at the engine running. The cable hook runs `/usr/bin/omarchy-local-ai`, and
-commands for paired machines run `omarchy-local-ai` over SSH.
+an older engine wrote at the engine running. The cable hook runs `/usr/bin/sigmaos-local-ai`, and
+commands for paired machines run `sigmaos-local-ai` over SSH.
 `list --json` and `status --json` print the corresponding shapes; `profile`
 prints the machine profile. `refresh` rebuilds both caches using the installed
 catalog without changing running models.
@@ -275,9 +275,9 @@ client, but not the file cache it reads weights through, which the kernel counts
 ## Client integration
 
 `overlay pi|opencode|qwen [recipe]` requires a running text model and prints three lines:
-overlay path, provider ID (`omarchy-local`) and recipe/model ID. With no recipe it
-prefers the last started running model, then another running model. Omarchy's
-`omarchy agent --local` and `--local-model <recipe>` consume this output.
+overlay path, provider ID (`sigmaos-local`) and recipe/model ID. With no recipe it
+prefers the last started running model, then another running model. SigmaOS's
+`sigmaos agent --local` and `--local-model <recipe>` consume this output.
 
 Pi receives a generated TypeScript extension registering the provider; OpenCode
 receives a JSON provider configuration; Qwen Code, which takes an
@@ -288,13 +288,13 @@ endpoint, context and recipe ID, with a file reference or command to read the
 key. Overlays are per recipe so simultaneous launches cannot overwrite each
 other's configuration. The generated files contain no literal key.
 
-Pi also gets a standing extension, `~/.pi/agent/extensions/omarchy-local.ts`,
-which pi loads on every start. It registers the same `omarchy-local` provider
+Pi also gets a standing extension, `~/.pi/agent/extensions/sigmaos-local.ts`,
+which pi loads on every start. It registers the same `sigmaos-local` provider
 with every text model set up here, each at its own endpoint, and an
-`omarchy-local-<host>` provider with its stored key for each paired host's
+`sigmaos-local-<host>` provider with its stored key for each paired host's
 connected models in `network.json`, offline ones included. So plain `pi`, its
-model picker and a default of `omarchy-local/<recipe>` or
-`omarchy-local-<host>/<recipe>` work with no hand-written `models.json`. Every
+model picker and a default of `sigmaos-local/<recipe>` or
+`sigmaos-local-<host>/<recipe>` work with no hand-written `models.json`. Every
 status and network write rewrites it when the list has changed, under
 `pi.lock`, and removes it with the last model. It is only written where
 `~/.pi/agent` already exists. A pi overlay lists the rest of its provider's
@@ -305,13 +305,13 @@ leaves the picker whole.
 
 `share <recipe>` lets the other machines of the user's tailnet use a model, text or image, and `share <recipe> --off` stops. The container, its loopback port and its key check are unchanged: `tailscale serve` proxies `https://<host>.<tailnet>.ts.net/local-ai/<recipe>`, reachable only on the tailnet, to the share proxy at `127.0.0.1:11430/<recipe>`, which forwards each request untouched to the model's loopback port and streams the answer back, and the model still refuses a request without the key. Beside the models, a `text:` route at `/local-ai/models.json` lists the shared models with their state, `kind` (`text` or `image`), `edit` (whether an image model edits by instruction), context, reply cap, inputs, memory and measured speeds. It never contains the key. Every status write republishes the listing when it changed, so remote machines see starts and stops as they happen. Changing Serve needs the user to be Tailscale's operator (`sudo tailscale set --operator=$USER`); a refusal is recorded as `share_error` in `status.json` with that fix. Removing a model unshares it.
 
-The share proxy (`share-proxy`, run as the `omarchy-agent-local-share.service` user unit while anything is shared, and stopped once nothing is) counts who uses each shared model. A request the model accepted counts the machine that sent it, by the tailnet address `tailscale serve` puts in `X-Forwarded-For`, for five minutes after its last one; a refused request counts nothing. `.local/state/omarchy/agent-local/clients.json` is `{models: {<recipe>: <machines>}}`, rewritten only when a count changes, as a machine starts or lapses, and removed when the proxy stops. The local models panel watches it to say how many machines use a shared model.
+The share proxy (`share-proxy`, run as the `sigmaos-agent-local-share.service` user unit while anything is shared, and stopped once nothing is) counts who uses each shared model. A request the model accepted counts the machine that sent it, by the tailnet address `tailscale serve` puts in `X-Forwarded-For`, for five minutes after its last one; a refused request counts nothing. `.local/state/sigmaos/agent-local/clients.json` is `{models: {<recipe>: <machines>}}`, rewritten only when a count changes, as a machine starts or lapses, and removed when the proxy stops. The local models panel watches it to say how many machines use a shared model.
 
-`pair <host>` runs `omarchy-local-ai share --export` on the host over SSH, which prints its tailnet name and key, and stores them in `.config/omarchy/agent-local/remotes/<host>.{json,key}` (mode 0600). SSH is the only way a key leaves its machine. `forget <host>` deletes both and drops the host's models.
+`pair <host>` runs `sigmaos-local-ai share --export` on the host over SSH, which prints its tailnet name and key, and stores them in `.config/sigmaos/agent-local/remotes/<host>.{json,key}` (mode 0600). SSH is the only way a key leaves its machine. `forget <host>` deletes both and drops the host's models.
 
 `network` asks the local tailscaled for its online Linux peers, fetches each one's `models.json` in parallel (4s timeout) and writes `network.json`: `{schema, updated_ms, tailnet, self, hosts, models}`. Models are keyed `host/recipe` and carry the local model fields plus `host`, `dns`, `paired`, `endpoint`, `ram_total_gib`, `last_seen_ms` and `offline`. A host that drops off keeps its models, with `offline` set to `offline` (Tailscale says so) or `unreachable` (online but not answering) and `last_seen_ms` from its last answer. Paired hosts are kept until forgotten; unpaired ones for a week. An online host serving no listing shares nothing and its models go. Listings are untrusted input: only known states, kinds, recipe IDs and inputs survive, and text loses control characters. A row without a `kind`, from a host older than image sharing, is a text model. A paired host's image model is for Fantasi, which reaches it at its endpoint with that host's key; pi's providers and the launch overlays leave it out, as they do a local image model.
 
-`overlay pi|opencode <host>/<recipe>` writes the same overlays for a paired host's running model, with provider `omarchy-local-<host>`, the tailnet endpoint and the stored key file, so `omarchy agent --local-model <host>/<recipe>` launches against it.
+`overlay pi|opencode <host>/<recipe>` writes the same overlays for a paired host's running model, with provider `sigmaos-local-<host>`, the tailnet endpoint and the stored key file, so `sigmaos agent --local-model <host>/<recipe>` launches against it.
 
 The local models panel watches `network.json` and runs `network --write` when it opens and every 20 seconds while it stays open. Each network model gets a line beside the local ones: pair while unpaired, start/stop and launch once paired, and an offline line with the last-seen time while its host is away.
 

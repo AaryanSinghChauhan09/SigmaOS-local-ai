@@ -11,7 +11,7 @@ fileset = "4c6003551470c54d"
 platform = "x86"
 gpu = "amd-strix-halo"
 ram_class = 128
-kernel = "7.2.14-1-omarchy"
+kernel = "7.2.14-1-sigmaos"
 cpu = "AMD RYZEN AI MAX+ PRO 395 w/ Radeon 8060S"
 
 [memory]

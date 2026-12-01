@@ -1,4 +1,4 @@
-image = "ghcr.io/omacom/omarchy-local-ai/sdcpp@sha256:ce64fc9ea6144680161dd5c6355c2bfb3e33822d829b50b7338ba86cad4063b4"
+image = "ghcr.io/omacom/sigmaos-local-ai/sdcpp@sha256:ce64fc9ea6144680161dd5c6355c2bfb3e33822d829b50b7338ba86cad4063b4"
 publisher = "Omacom (built from images/sdcpp by this repository's workflow: leejet/stable-diffusion.cpp 532d2c15 with two patches open upstream)"
 reviewer = "Claude Code for David Heinemeier Hansson"
 date = "2026-11-20"

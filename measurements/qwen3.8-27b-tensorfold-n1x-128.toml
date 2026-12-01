@@ -1,6 +1,6 @@
 recipe = "qwen3.8-27b-tensorfold"
 measured_at = "2026-11-19"
-image = "ghcr.io/omacom/omarchy-local-ai/tensorfold@sha256:795038783aaf902bcd8b377f73beae8224e75a83e7dbcdb783521ef46bf25aa2"
+image = "ghcr.io/omacom/sigmaos-local-ai/tensorfold@sha256:795038783aaf902bcd8b377f73beae8224e75a83e7dbcdb783521ef46bf25aa2"
 ctx = 262144
 load_seconds = 64.0
 fileset = "dab67b7a287bcf57"
@@ -11,7 +11,7 @@ platform = "aarch64-n1x"
 gpu = "nvidia-n1x"
 ram_class = 128
 system = "ASUS ProArt P14 H7407BA"
-kernel = "7.3.0-72-omarchy"
+kernel = "7.3.0-72-sigmaos"
 cpu = "Cortex-X925 + Cortex-A725"
 gpu_driver = "615.78.08"
 

@@ -1,14 +1,14 @@
 #!/bin/bash
 
-# omarchy:summary=Launch the default coding agent in a terminal
-# omarchy:args=[--inline] [--pick]
-# omarchy:examples=omarchy agent | omarchy agent --inline
+# sigmaos:summary=Launch the default coding agent in a terminal
+# sigmaos:args=[--inline] [--pick]
+# sigmaos:examples=sigmaos agent | sigmaos agent --inline
 
 inline=false
 pick=false
 
 # Flags only. A bare prompt would shadow the subcommands under this group, so
-# prompts go through omarchy-agent-prompt, which passes one here as --prompt.
+# prompts go through sigmaos-agent-prompt, which passes one here as --prompt.
 while (($#)); do
   case "$1" in
     --inline)
@@ -25,7 +25,7 @@ while (($#)); do
       ;;
     *)
       echo "Unexpected argument: $1" >&2
-      echo "To pass a prompt: omarchy agent prompt \"$*\"" >&2
+      echo "To pass a prompt: sigmaos agent prompt \"$*\"" >&2
       exit 1
       ;;
   esac
@@ -35,21 +35,21 @@ done
 # menu start in the work directory instead of re-asking on every session.
 [[ $PWD == "$HOME" && -d $HOME/Work ]] && cd "$HOME/Work"
 
-agent=$(omarchy-default-agent)
+agent=$(sigmaos-default-agent)
 
-# Omarchy ships without a default, so there is nothing to launch until one is
+# SigmaOS ships without a default, so there is nothing to launch until one is
 # picked. --pick offers the choice instead of the error, which is what the
 # keybinding wants: a keypress that opens nothing explains nothing.
 if [[ -z $agent ]]; then
   [[ $pick == "true" ]] && exec sigmaos-menu summon setup.default.agent
-  echo "Choose default agent with: omarchy default agent <name>" >&2
+  echo "Choose default agent with: sigmaos default agent <name>" >&2
   exit 1
 fi
 
 # OpenClaw's launcher sets OpenClaw up when the package became the seed before
 # this user's OpenClaw moved, so with the package a missing command is its to fix.
-if omarchy-cmd-missing "$agent" && ! { [[ $agent == "openclaw" ]] && omarchy-pkg-present openclaw; }; then
-  echo "$agent is not installed. Choose an installed agent with: omarchy default agent <name>" >&2
+if sigmaos-cmd-missing "$agent" && ! { [[ $agent == "openclaw" ]] && sigmaos-pkg-present openclaw; }; then
+  echo "$agent is not installed. Choose an installed agent with: sigmaos default agent <name>" >&2
   exit 1
 fi
 
@@ -90,7 +90,7 @@ openclaw)
   # start while the gateway owns the state directory). It has no permission
   # prompts to skip, and --message seeds the session while keeping it
   # interactive.
-  command=(omarchy-launch-openclaw --tui)
+  command=(sigmaos-launch-openclaw --tui)
   [[ -n ${prompt:-} ]] && command+=(--message "$prompt")
   ;;
 codex)
@@ -208,18 +208,18 @@ esac
 # agents panel or a crash report is not lost.
 if [[ -n ${prompt:-} && -n ${prompt_via_clipboard:-} ]]; then
   printf '%s' "$prompt" | wl-copy
-  omarchy-notification-send -g 󰅇 "$(omarchy-i18n agents.promptOnClipboard "$prompt_via_clipboard")" \
-    "$(omarchy-i18n agents.promptOnClipboardBody)"
+  sigmaos-notification-send -g 󰅇 "$(sigmaos-i18n agents.promptOnClipboard "$prompt_via_clipboard")" \
+    "$(sigmaos-i18n agents.promptOnClipboardBody)"
 fi
 
-# omarchy-mise-install's wrappers run `mise use` and `mise x`, current ones on
+# sigmaos-mise-install's wrappers run `mise use` and `mise x`, current ones on
 # lines of their own and older ones after an inline variable; either way
 # running one installs the tool it wraps. A symlink is the user's own install.
 mise_wrapper() {
   [[ ! -L $1 ]] && head -c 4096 "$1" | grep -qaE 'mise (use|x) '
 }
 
-# The user's own install in ~/.local/bin, which omarchy-default-agent counts as
+# The user's own install in ~/.local/bin, which sigmaos-default-agent counts as
 # installed, still wins over mise's lazy shim earlier on PATH, which would
 # install and run mise's copy instead. Once mise has installed its own, a
 # terminal runs that one, so the launcher does too. OpenClaw's command runs its
@@ -245,13 +245,13 @@ grok) home_env="GROK_HOME" ;;
 *) home_env="" ;;
 esac
 if [[ -n $home_env ]]; then
-  account_pin="OMARCHY_AGENT_${agent^^}_HOME"
+  account_pin="SIGMAOS_AGENT_${agent^^}_HOME"
   if [[ -v $account_pin && ${!home_env:-} == "${!account_pin}" ]]; then
     unset "$home_env"
   fi
   unset "$account_pin"
   if [[ -z ${!home_env:-} ]]; then
-    home=$(omarchy-agent-account-home "$agent")
+    home=$(sigmaos-agent-account-home "$agent")
     account_env=(env -u "$home_env" "$account_pin=$home")
     [[ -n $home ]] && account_env+=("$home_env=$home")
     command=("${account_env[@]}" "${command[@]}")
@@ -261,15 +261,15 @@ fi
 if [[ $inline == "true" ]]; then
   exec "${command[@]}"
 else
-  # A fixed app-id rather than the default org.omarchy.<binary>, so every agent
+  # A fixed app-id rather than the default org.sigmaos.<binary>, so every agent
   # window shares one class for window rules and themes to single out.
-  exec omarchy-launch-tui --app-id=org.omarchy.agent "${command[@]}"
+  exec sigmaos-launch-tui --app-id=org.sigmaos.agent "${command[@]}"
 fi
 #!/bin/bash
 
-# omarchy:summary=Set and launch the default coding agent
-# omarchy:args=[pi|omp|opencode|ori|claude|codex|grok|openclaw|agy|hermes|copilot|crush|cursor-agent|muse|kimi|qwen|dsh|mcode|kiro-cli|freebuff|kilo|devin|amp|commandcode]
-# omarchy:examples=omarchy default agent | omarchy default agent codex | omarchy default agent claude
+# sigmaos:summary=Set and launch the default coding agent
+# sigmaos:args=[pi|omp|opencode|ori|claude|codex|grok|openclaw|agy|hermes|copilot|crush|cursor-agent|muse|kimi|qwen|dsh|mcode|kiro-cli|freebuff|kilo|devin|amp|commandcode]
+# sigmaos:examples=sigmaos default agent | sigmaos default agent codex | sigmaos default agent claude
 
 installing=false
 if [[ ${1:-} == "--install" ]]; then
@@ -277,14 +277,14 @@ if [[ ${1:-} == "--install" ]]; then
   shift
 fi
 
-agent_file="$HOME/.config/omarchy/defaults/agent"
+agent_file="$HOME/.config/sigmaos/defaults/agent"
 
 if (($# == 0)); then
   if [[ -f $agent_file ]]; then
     read -r agent <"$agent_file"
   fi
 
-  # Silent when unset rather than defaulting: Omarchy picks no agent for you, so
+  # Silent when unset rather than defaulting: SigmaOS picks no agent for you, so
   # the menu leaves every entry unchecked until one is chosen.
   [[ -n ${agent:-} ]] && echo "$agent"
   exit 0
@@ -299,9 +299,9 @@ claude | claude-code) agent="claude"; name="Claude Code" ;;
 codex) agent="codex"; name="Codex" ;;
 crush) agent="crush"; name="Crush" ;;
 grok) agent="grok"; name="Grok" ;;
-openclaw) agent="openclaw"; name="OpenClaw"; agent_installer="omarchy-install-openclaw-cli" ;;
+openclaw) agent="openclaw"; name="OpenClaw"; agent_installer="sigmaos-install-openclaw-cli" ;;
 agy | antigravity | antigravity-cli | gemini | gemini-cli) agent="agy"; name="Antigravity"; agent_package="antigravity-cli" ;;
-hermes) agent="hermes"; name="Hermes"; agent_installer="omarchy-install-hermes-cli" ;;
+hermes) agent="hermes"; name="Hermes"; agent_installer="sigmaos-install-hermes-cli" ;;
 copilot | github-copilot) agent="copilot"; name="GitHub Copilot" ;;
 muse | muse-code | musecode) agent="muse"; name="Muse Code" ;;
 cursor | cursor-agent) agent="cursor-agent"; name="Cursor CLI" ;;
@@ -332,13 +332,13 @@ devin | devin-cli)
 amp | ampcode) agent="amp"; name="Amp" ;;
 commandcode | command-code | cmdc) agent="commandcode"; name="Command Code"; agent_package="npm:command-code" ;;
 *)
-  echo "Usage: omarchy-default-agent <pi|omp|opencode|ori|claude|codex|grok|openclaw|agy|hermes|copilot|crush|cursor-agent|muse|kimi|qwen|dsh|mcode|kiro-cli|freebuff|kilo|devin|amp|commandcode>"
+  echo "Usage: sigmaos-default-agent <pi|omp|opencode|ori|claude|codex|grok|openclaw|agy|hermes|copilot|crush|cursor-agent|muse|kimi|qwen|dsh|mcode|kiro-cli|freebuff|kilo|devin|amp|commandcode>"
   exit 1
   ;;
 esac
 
 agent_package=${agent_package:-$agent}
-# Omarchy declares a tool that takes backend options under its bare name, with
+# SigmaOS declares a tool that takes backend options under its bare name, with
 # the options inside the declaration's table, because mise drops bracket options
 # from a table-valued key. The bracketed package is only for the user's config.
 agent_tool=${agent_tool:-$agent_package}
@@ -346,17 +346,17 @@ agent_tool=${agent_tool:-$agent_package}
 # Hermes and OpenClaw are not mise tools: each is a self-updating runtime in
 # the user's home, Hermes the desktop app's and OpenClaw the one its Control
 # UI updates. Each has its own installer with the same --check/--now contract
-# mise-backed agents get from mise; see omarchy-install-hermes-cli and
-# omarchy-install-openclaw-cli.
+# mise-backed agents get from mise; see sigmaos-install-hermes-cli and
+# sigmaos-install-openclaw-cli.
 if [[ -n ${agent_installer:-} ]]; then
-  # Not omarchy-cmd-present: a command on PATH says nothing about whether the
-  # install behind it finished or runs the sessions omarchy-agent starts.
+  # Not sigmaos-cmd-present: a command on PATH says nothing about whether the
+  # install behind it finished or runs the sessions sigmaos-agent starts.
   # Treating it as installed would skip the floating terminal and run a
   # minutes-long install inside the menu action instead.
   agent_present() { "$agent_installer" --check; }
   agent_install() { "$agent_installer" --now; }
 else
-  # omarchy-mise-install's wrappers run `mise use` and `mise x`, current ones on
+  # sigmaos-mise-install's wrappers run `mise use` and `mise x`, current ones on
   # lines of their own and older ones after an inline variable; either way
   # running one installs the tool it wraps. A symlink is the user's own install.
   mise_wrapper() {
@@ -370,17 +370,17 @@ else
     [[ -x $HOME/.local/bin/$agent ]] && ! mise_wrapper "$HOME/.local/bin/$agent"
   }
   agent_present() { user_install || mise where "$agent_tool" &>/dev/null; }
-  # Omarchy declares the default agents as mise tools, so installing one is
+  # SigmaOS declares the default agents as mise tools, so installing one is
   # enough and leaves the user's config alone. A user who removed the
-  # preinstalls, like one without Omarchy's declarations, selects it instead.
-  # An npm-backed agent needs node, itself a lazy tool where Omarchy declares
+  # preinstalls, like one without SigmaOS's declarations, selects it instead.
+  # An npm-backed agent needs node, itself a lazy tool where SigmaOS declares
   # it, and mise won't install it as the agent's dependency while it's missing.
   npm_backed() {
     [[ $1 == npm:* || $(mise tool "${1%%\[*}" --backend 2>/dev/null) == npm:* ]]
   }
   agent_install() {
     user_install && return
-    if omarchy-mise-default-tools declares "$agent_tool"; then
+    if sigmaos-mise-default-tools declares "$agent_tool"; then
       if npm_backed "$agent_tool"; then
         mise install node "$agent_tool"
       else
@@ -400,7 +400,7 @@ else
 fi
 
 if [[ $installing == "false" ]] && ! agent_present; then
-  exec omarchy-launch-floating-terminal-with-presentation omarchy-default-agent --install "$agent"
+  exec sigmaos-launch-floating-terminal-with-presentation sigmaos-default-agent --install "$agent"
 fi
 
 if ! agent_install; then
@@ -415,7 +415,7 @@ if ! agent_install; then
 fi
 
 if [[ $agent == "claude" ]]; then
-  omarchy-install-chromium-claude 2>/dev/null || true
+  sigmaos-install-chromium-claude 2>/dev/null || true
 fi
 
 mkdir -p "$(dirname "$agent_file")"
@@ -423,17 +423,17 @@ printf '%s\n' "$agent" >"$agent_file"
 
 if [[ $installing == "true" ]]; then
   printf '\033[2J\033[3J\033[H'
-  exec omarchy-agent --inline
+  exec sigmaos-agent --inline
 else
-  exec omarchy-agent
+  exec sigmaos-agent
 fi
 #!/bin/bash
 
-# omarchy:summary=Update Omarchy and system packages
-# omarchy:alias=omarchy up
-# omarchy:args=[-y]
-# omarchy:examples=omarchy update | omarchy update -y
-# omarchy:requires-sudo=true
+# sigmaos:summary=Update SigmaOS and system packages
+# sigmaos:alias=sigmaos up
+# sigmaos:args=[-y]
+# sigmaos:examples=sigmaos update | sigmaos update -y
+# sigmaos:requires-sudo=true
 
 set -e
 
@@ -449,7 +449,7 @@ authorize_update() {
 
   local update_pid=$$
   (
-    [[ -z ${OMARCHY_UPDATE_LOCK_FD:-} ]] || exec {OMARCHY_UPDATE_LOCK_FD}>&-
+    [[ -z ${SIGMAOS_UPDATE_LOCK_FD:-} ]] || exec {SIGMAOS_UPDATE_LOCK_FD}>&-
     sleep_pid=""
     trap - EXIT HUP INT
     trap '[[ -z $sleep_pid ]] || kill "$sleep_pid" 2>/dev/null; exit 0' TERM
@@ -477,110 +477,110 @@ cleanup_update() {
   trap - EXIT HUP INT TERM
   end_update_authorization
   if (( update_stay_awake_stopped == 0 )); then
-    omarchy-update-stay-awake stop || status=1
+    sigmaos-update-stay-awake stop || status=1
   fi
   exit "$status"
 }
 
-if [[ -z ${OMARCHY_UPDATE_LOGGED:-} ]]; then
+if [[ -z ${SIGMAOS_UPDATE_LOGGED:-} ]]; then
   script_command=$(printf '%q ' "$0" "$@")
-  exec env OMARCHY_UPDATE_LOGGED=1 script -qefc "$script_command" "/tmp/omarchy-update.log"
+  exec env SIGMAOS_UPDATE_LOGGED=1 script -qefc "$script_command" "/tmp/sigmaos-update.log"
 fi
 
-if ! omarchy-update-lock held; then
-  exec omarchy-update-lock run "$0" "$@"
+if ! sigmaos-update-lock held; then
+  exec sigmaos-update-lock run "$0" "$@"
 fi
 
-trap 'echo ""; echo -e "\033[0;31mSomething went wrong during the update!\n\nPlease review the output above carefully, correct the error, and retry the update.\n\nIf you need assistance, get help from the community at https://omarchy.org/discord\033[0m"' ERR
+trap 'echo ""; echo -e "\033[0;31mSomething went wrong during the update!\n\nPlease review the output above carefully, correct the error, and retry the update.\n\nIf you need assistance, get help from the community at https://sigmaos.org/discord\033[0m"' ERR
 trap cleanup_update EXIT
 trap 'exit 129' HUP
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
-omarchy-update-requires-free-space
+sigmaos-update-requires-free-space
 
-# -y suppresses Omarchy confirmation prompts; sudo authorization is still
+# -y suppresses SigmaOS confirmation prompts; sudo authorization is still
 # required. Interactive review steps report and move on instead of waiting.
-[[ ${1:-} != "-y" ]] || export OMARCHY_UPDATE_UNATTENDED=1
+[[ ${1:-} != "-y" ]] || export SIGMAOS_UPDATE_UNATTENDED=1
 
-if [[ ${1:-} == "-y" ]] || omarchy-update-confirm; then
+if [[ ${1:-} == "-y" ]] || sigmaos-update-confirm; then
   authorize_update
 
   # Before the snapshot: the cache is on the snapshotted subvolume, so pruning
   # after it frees nothing until that snapshot ages out.
-  omarchy-update-pkg-prune
+  sigmaos-update-pkg-prune
 
   # 127 means Snapper is deliberately absent. Any other failure already said
   # what went wrong, and a missing snapshot is not worth blocking an update
   # over, but it must not pass for one either.
-  omarchy-snapshot create || (($? == 127)) ||
+  sigmaos-snapshot create || (($? == 127)) ||
     echo -e "\e[33mContinuing the update without a snapshot.\e[0m" >&2
 
-  omarchy-update-stay-awake start
+  sigmaos-update-stay-awake start
 
   # Preserve the established development-checkout update ordering.
-  omarchy-update-dev
-  omarchy-update-keyring
+  sigmaos-update-dev
+  sigmaos-update-keyring
 
   # Migrations ship with the packages installed here and are written against
   # them, so everything below waits on this finishing. An upgrade that stopped
   # takes the update with it rather than migrating against what is still on disk.
-  omarchy-update-system-pkgs
+  sigmaos-update-system-pkgs
 
-  omarchy-migrate
-  omarchy-update-orphan-pkgs -y
+  sigmaos-migrate
+  sigmaos-update-orphan-pkgs -y
 
-  omarchy-update-analyze-logs
+  sigmaos-update-analyze-logs
 
   # The dev checkout was fast-forwarded and the full upgrade went through, so
-  # there is no Omarchy update left to show. Rechecking would download every
+  # there is no SigmaOS update left to show. Rechecking would download every
   # sync database again and refetch the checkout only to hear the same.
-  omarchy-shell -q omarchy.system-update clear
+  sigmaos-shell -q sigmaos.system-update clear
 
   # Service restart helpers can need sudo. The reboot-only phase below
   # performs no privileged work.
-  omarchy-update-restart --services-only
+  sigmaos-update-restart --services-only
 
-  omarchy-hook post-update
+  sigmaos-hook post-update
   # Optional tool downloads must not skip boot verification or the reboot
   # prompt after system packages have already been upgraded.
   mise_updated=1
-  omarchy-update-mise || mise_updated=0
+  sigmaos-update-mise || mise_updated=0
 
   # AUR packages build against the upgraded system, so they go after it, and
   # share the update's one authorization like every step before them.
-  omarchy-update-aur-pkgs
+  sigmaos-update-aur-pkgs
 
   # The last sudo-capable step: the boot files every package step left, AUR
   # packages' initramfs rebuilds included, must be shown to boot the updated
   # system. Until it passes, the update neither finishes nor offers a reboot.
   boot_verified=1
-  omarchy-update-boot || boot_verified=0
+  sigmaos-update-boot || boot_verified=0
   end_update_authorization
 
   # The sleep inhibitor covers AUR builds, hooks and mise as well. Release it
   # before offering a reboot: a confirmed reboot can terminate this
   # process before its EXIT trap gets a chance to remove the persistent Stay
   # Awake marker.
-  omarchy-update-stay-awake stop
+  sigmaos-update-stay-awake stop
   update_stay_awake_stopped=1
 
   if (( mise_updated == 0 )); then
-    echo -e "\e[33m\nSome mise tools could not be updated. Review the errors above and run 'omarchy update mise' to retry.\e[0m" >&2
+    echo -e "\e[33m\nSome mise tools could not be updated. Review the errors above and run 'sigmaos update mise' to retry.\e[0m" >&2
   fi
 
   if (( boot_verified )); then
-    "$OMARCHY_PATH/bin/omarchy-update-restart" --reboot-only
+    "$SIGMAOS_PATH/bin/sigmaos-update-restart" --reboot-only
   else
-    echo -e "\e[31m\nThe update is not finished: its boot files did not pass verification (see above). Do not reboot until omarchy update completes.\e[0m" >&2
+    echo -e "\e[31m\nThe update is not finished: its boot files did not pass verification (see above). Do not reboot until sigmaos update completes.\e[0m" >&2
     exit 1
   fi
 fi
 #!/bin/bash
 
-# omarchy:summary=Check the update log for known failure conditions
+# sigmaos:summary=Check the update log for known failure conditions
 
-update_log="/tmp/omarchy-update.log"
+update_log="/tmp/sigmaos-update.log"
 
 # Check for initramfs generation failure
 if grep -q "Updating linux initcpios" "$update_log"; then
@@ -591,9 +591,9 @@ if grep -q "Updating linux initcpios" "$update_log"; then
 fi
 #!/bin/bash
 
-# omarchy:summary=Update AUR packages if any are installed
+# sigmaos:summary=Update AUR packages if any are installed
 
-# mise exports GOROOT and GOBIN for its own Go. omarchy-upgrade-to-quattro runs
+# mise exports GOROOT and GOBIN for its own Go. sigmaos-upgrade-to-quattro runs
 # this with the system PATH but the caller's environment, so /usr/bin/go would
 # compile with mise's toolchain and every Go PKGBUILD fails with
 # "compile: version ... does not match go tool version". With both unset,
@@ -601,7 +601,7 @@ fi
 unset GOROOT GOBIN
 
 if pacman -Qem >/dev/null; then
-  if omarchy-pkg-aur-accessible; then
+  if sigmaos-pkg-aur-accessible; then
     echo -e "\e[32m\nUpdate AUR packages\e[0m"
     yay -Sua --noconfirm --cleanafter --ignore gcc14,gcc14-libs || exit 1
     echo
@@ -612,31 +612,31 @@ if pacman -Qem >/dev/null; then
 fi
 #!/bin/bash
 
-# omarchy:summary=Check whether Omarchy updates are available.
+# sigmaos:summary=Check whether SigmaOS updates are available.
 
 set -euo pipefail
 
 updates=()
 
-if [[ $OMARCHY_PATH != "/usr/share/omarchy" ]]; then
-  upstream=$(git -C "$OMARCHY_PATH" rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' 2>/dev/null || true)
+if [[ $SIGMAOS_PATH != "/usr/share/sigmaos" ]]; then
+  upstream=$(git -C "$SIGMAOS_PATH" rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' 2>/dev/null || true)
   if [[ -n $upstream ]]; then
-    GIT_TERMINAL_PROMPT=0 timeout 10 git -C "$OMARCHY_PATH" fetch --quiet 2>/dev/null || true
+    GIT_TERMINAL_PROMPT=0 timeout 10 git -C "$SIGMAOS_PATH" fetch --quiet 2>/dev/null || true
 
-    behind=$(git -C "$OMARCHY_PATH" rev-list --count "HEAD..$upstream" 2>/dev/null || echo 0)
+    behind=$(git -C "$SIGMAOS_PATH" rev-list --count "HEAD..$upstream" 2>/dev/null || echo 0)
     if (( behind > 0 )); then
       commit_label=commits
       (( behind == 1 )) && commit_label=commit
-      updates+=("omarchy-dev-checkout $behind new $commit_label on $upstream")
+      updates+=("sigmaos-dev-checkout $behind new $commit_label on $upstream")
     fi
   fi
 fi
 
 package=""
-if pacman -Qq omarchy-dev >/dev/null 2>&1; then
-  package=omarchy-dev
-elif pacman -Qq omarchy >/dev/null 2>&1; then
-  package=omarchy
+if pacman -Qq sigmaos-dev >/dev/null 2>&1; then
+  package=sigmaos-dev
+elif pacman -Qq sigmaos >/dev/null 2>&1; then
+  package=sigmaos
 fi
 
 if [[ -n $package ]]; then
@@ -651,17 +651,17 @@ if (( ${#updates[@]} > 0 )); then
   printf '%s\n' "${updates[@]}"
   exit 0
 else
-  echo "Omarchy is up to date"
+  echo "SigmaOS is up to date"
   exit 1
 fi
 #!/bin/bash
 
-# omarchy:summary=Verify the platform's boot chain after the update's package changes
-# omarchy:hidden=true
-# omarchy:requires-sudo=true
+# sigmaos:summary=Verify the platform's boot chain after the update's package changes
+# sigmaos:hidden=true
+# sigmaos:requires-sudo=true
 
 # Proves that the boot files the package steps left boot the updated system;
-# omarchy update neither finishes nor offers a reboot until this passes. It is
+# sigmaos update neither finishes nor offers a reboot until this passes. It is
 # the update-verify lifecycle dispatch operation: a no-op where the platform
 # registers no boot package, x86 included, and the platform's own entrypoint
 # says what failed.
@@ -669,7 +669,7 @@ fi
 set -e
 
 if (( $# )); then
-  echo "Usage: omarchy-update-boot" >&2
+  echo "Usage: sigmaos-update-boot" >&2
   exit 2
 fi
 operation=update-verify
@@ -680,7 +680,7 @@ operation=update-verify
 errors=$(mktemp)
 trap 'rm -f "$errors"' EXIT
 status=0
-resolved=$(omarchy-lifecycle-dispatch --resolve "$operation" 2>"$errors") || status=$?
+resolved=$(sigmaos-lifecycle-dispatch --resolve "$operation" 2>"$errors") || status=$?
 
 # 3: the platform's boot package is not installed at all. Such a machine
 # predates it and boots a chain the package does not manage, so verification
@@ -691,63 +691,63 @@ elif (( status != 0 )); then
   cat "$errors" >&2
   exit "$status"
 elif [[ -n $resolved ]]; then
-  sudo omarchy-lifecycle-dispatch "$operation"
+  sudo sigmaos-lifecycle-dispatch "$operation"
 fi
 #!/bin/bash
 
-# omarchy:summary=Prompt for confirmation before starting an update
+# sigmaos:summary=Prompt for confirmation before starting an update
 
 gum style --border normal --padding "1 2" \
-  "$(omarchy-i18n update.ready)" \
+  "$(sigmaos-i18n update.ready)" \
   "" \
-  "• $(omarchy-i18n update.cannotStop)" \
-  "• $(omarchy-i18n update.connectPower)" \
+  "• $(sigmaos-i18n update.cannotStop)" \
+  "• $(sigmaos-i18n update.connectPower)" \
   "" \
-  "$(omarchy-i18n update.whatsNew "https://github.com/omacom/omarchy/releases/latest")"
+  "$(sigmaos-i18n update.whatsNew "https://github.com/omacom/sigmaos/releases/latest")"
 
 echo
 
-if ! gum confirm --affirmative "$(omarchy-i18n common.yes)" --negative "$(omarchy-i18n common.no)" "$(omarchy-i18n update.continue)"; then
+if ! gum confirm --affirmative "$(sigmaos-i18n common.yes)" --negative "$(sigmaos-i18n common.no)" "$(sigmaos-i18n update.continue)"; then
   echo "Update cancelled"
   exit 1
 fi
 #!/bin/bash
 
-# omarchy:summary=Update the active Omarchy dev checkout
+# sigmaos:summary=Update the active SigmaOS dev checkout
 
 set -euo pipefail
 
-[[ $OMARCHY_PATH != "/usr/share/omarchy" ]] || exit 0
+[[ $SIGMAOS_PATH != "/usr/share/sigmaos" ]] || exit 0
 
-if ! git -C "$OMARCHY_PATH" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-  echo "Error: OMARCHY_PATH is not a git checkout: $OMARCHY_PATH" >&2
+if ! git -C "$SIGMAOS_PATH" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  echo "Error: SIGMAOS_PATH is not a git checkout: $SIGMAOS_PATH" >&2
   exit 1
 fi
 
-upstream=$(git -C "$OMARCHY_PATH" rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' 2>/dev/null || true)
+upstream=$(git -C "$SIGMAOS_PATH" rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' 2>/dev/null || true)
 if [[ -z $upstream ]]; then
-  echo -e "\e[33m\nSkip Omarchy dev checkout update (current branch has no upstream)\e[0m"
+  echo -e "\e[33m\nSkip SigmaOS dev checkout update (current branch has no upstream)\e[0m"
   exit 0
 fi
 
-echo -e "\e[32m\nUpdate Omarchy dev checkout\e[0m"
+echo -e "\e[32m\nUpdate SigmaOS dev checkout\e[0m"
 # A filtered fetch makes a full clone blobless once; git saves the filter, so
 # pulls then only fetch the file contents the new checkout needs.
-remote=$(git -C "$OMARCHY_PATH" for-each-ref --format='%(upstream:remotename)' "$(git -C "$OMARCHY_PATH" symbolic-ref -q HEAD)")
-if git -C "$OMARCHY_PATH" config "remote.$remote.url" >/dev/null && ! git -C "$OMARCHY_PATH" config "remote.$remote.promisor" >/dev/null; then
-  git -C "$OMARCHY_PATH" fetch --filter=blob:none "$remote"
+remote=$(git -C "$SIGMAOS_PATH" for-each-ref --format='%(upstream:remotename)' "$(git -C "$SIGMAOS_PATH" symbolic-ref -q HEAD)")
+if git -C "$SIGMAOS_PATH" config "remote.$remote.url" >/dev/null && ! git -C "$SIGMAOS_PATH" config "remote.$remote.promisor" >/dev/null; then
+  git -C "$SIGMAOS_PATH" fetch --filter=blob:none "$remote"
 fi
-git -C "$OMARCHY_PATH" pull --ff-only
+git -C "$SIGMAOS_PATH" pull --ff-only
 #!/bin/bash
 
-# omarchy:summary=Update system firmware using fwupd. Ensures the fwupd EFI binary is installed
-# omarchy:requires-sudo=true
+# sigmaos:summary=Update system firmware using fwupd. Ensures the fwupd EFI binary is installed
+# sigmaos:requires-sudo=true
 
 set -e
 echo -e "\e[32mUpdate Firmware\e[0m"
 
-if omarchy-cmd-missing fwupdmgr; then
-  omarchy-pkg-add fwupd
+if sigmaos-cmd-missing fwupdmgr; then
+  sigmaos-pkg-add fwupd
 fi
 
 if [[ -d /sys/firmware/efi ]] && [[ -f /usr/lib/fwupd/efi/fwupdx64.efi ]]; then
@@ -758,22 +758,22 @@ fwupdmgr refresh --force
 sudo fwupdmgr update
 #!/bin/bash
 
-# omarchy:summary=Ensure the Omarchy, Arch and (on aarch64) Arch Linux ARM keyring packages are installed and populated
-# omarchy:requires-sudo=true
+# sigmaos:summary=Ensure the SigmaOS, Arch and (on aarch64) Arch Linux ARM keyring packages are installed and populated
+# sigmaos:requires-sudo=true
 
-# omarchy-update runs this under set -e as a trusted pre-step, so a failed recv
+# sigmaos-update runs this under set -e as a trusted pre-step, so a failed recv
 # or a broken keyring has to stop this script here, not surface later as
 # signature errors in the middle of the main transaction.
 set -euo pipefail
 
-if omarchy-pkg-missing omarchy-keyring || ! sudo pacman-key --list-keys 40DFB630FF42BCFFB047046CF0134EE680CAC571 &>/dev/null; then
+if sigmaos-pkg-missing sigmaos-keyring || ! sudo pacman-key --list-keys 40DFB630FF42BCFFB047046CF0134EE680CAC571 &>/dev/null; then
   sudo pacman-key --recv-keys 40DFB630FF42BCFFB047046CF0134EE680CAC571 --keyserver keys.openpgp.org
   sudo pacman-key --lsign-key 40DFB630FF42BCFFB047046CF0134EE680CAC571
 
   # This is generally not a good idea, but this is a special case because we're going to be updating
-  # the full set of packages in omarchy-update-system-pkgs right after this (and it needs latest keyring)!
+  # the full set of packages in sigmaos-update-system-pkgs right after this (and it needs latest keyring)!
   sudo pacman -Sy
-  omarchy-pkg-add omarchy-keyring
+  sigmaos-pkg-add sigmaos-keyring
 
   sudo pacman-key --list-keys 40DFB630FF42BCFFB047046CF0134EE680CAC571
 fi
@@ -784,7 +784,7 @@ fi
 # which every update stops at "unknown trust", so check that it is valid, not
 # just present: populate it from the installed keyring, or fetch it by
 # fingerprint and sign it locally when the package is missing, the way the
-# Omarchy key is bootstrapped, and install the package with the refresh below.
+# SigmaOS key is bootstrapped, and install the package with the refresh below.
 # keys.openpgp.org does not carry it.
 alarm_key=68B3537F39A313B3E574D06777193F152BDBE6A6
 alarm_keyring_missing=0
@@ -793,8 +793,8 @@ alarm_key_trusted() {
   [[ $(sudo gpg --homedir /etc/pacman.d/gnupg --no-permission-warning --batch --with-colons --list-keys "$alarm_key" 2>/dev/null) =~ (^|$'\n')pub:[fu]: ]]
 }
 
-if omarchy-hw-aarch64 && ! alarm_key_trusted; then
-  if omarchy-pkg-present archlinuxarm-keyring; then
+if sigmaos-hw-aarch64 && ! alarm_key_trusted; then
+  if sigmaos-pkg-present archlinuxarm-keyring; then
     sudo pacman-key --populate archlinuxarm
   else
     sudo pacman-key --recv-keys "$alarm_key" --keyserver keyserver.ubuntu.com
@@ -810,7 +810,7 @@ fi
 # An aarch64 machine's Arch Linux ARM repositories are signed with keys of
 # their own, so its keyring is kept current the same way.
 keyrings=(archlinux-keyring)
-if omarchy-hw-aarch64 && { omarchy-pkg-present archlinuxarm-keyring || (( alarm_keyring_missing )); }; then
+if sigmaos-hw-aarch64 && { sigmaos-pkg-present archlinuxarm-keyring || (( alarm_keyring_missing )); }; then
   keyrings+=(archlinuxarm-keyring)
 fi
 # A platform package names the signing keyrings of the repositories it adds,
@@ -818,7 +818,7 @@ fi
 # repository the machine didn't already trust; a refreshed keyring may carry
 # that repository's new keys. A line that isn't one keyring package name is
 # skipped with a warning, so a mistake in the list can't stop every update.
-platform_keyrings=/usr/share/omarchy-platform/keyrings
+platform_keyrings=/usr/share/sigmaos-platform/keyrings
 if [[ -f $platform_keyrings ]]; then
   while read -r keyring extra || [[ -n $keyring ]]; do
     [[ -n $keyring && $keyring != \#* ]] || continue
@@ -826,7 +826,7 @@ if [[ -f $platform_keyrings ]]; then
       echo "Warning: skipping ${keyring}${extra:+ $extra} in $platform_keyrings: not a keyring package name" >&2
       continue
     fi
-    if omarchy-pkg-present "$keyring" && [[ " ${keyrings[*]} " != *" $keyring "* ]]; then
+    if sigmaos-pkg-present "$keyring" && [[ " ${keyrings[*]} " != *" $keyring "* ]]; then
       keyrings+=("$keyring")
     fi
   done <"$platform_keyrings"
@@ -834,7 +834,7 @@ fi
 echo -e "\e[32m\nUpdate Arch signing keys\e[0m"
 sudo pacman -Sy --needed --noconfirm "${keyrings[@]}" >/dev/null 2> >(grep -vE '^warning: [a-z0-9@._+-]+-keyring-[^ ]+ is up to date -- skipping$' >&2)
 
-if omarchy-hw-aarch64 && ! alarm_key_trusted; then
+if sigmaos-hw-aarch64 && ! alarm_key_trusted; then
   echo "Arch Linux ARM's signing key $alarm_key is still not trusted" >&2
   exit 1
 fi
@@ -845,23 +845,23 @@ sudo pacman-key --list-keys 40DFB630FF42BCFFB047046CF0134EE680CAC571 >/dev/null
 echo "Keys are correct"
 #!/bin/bash
 
-# omarchy:summary=Run a command while holding the Omarchy update lock
-# omarchy:args=<held|run> [command] [args...]
-# omarchy:hidden=true
+# sigmaos:summary=Run a command while holding the SigmaOS update lock
+# sigmaos:args=<held|run> [command] [args...]
+# sigmaos:hidden=true
 
 set -e
 
 lock_dir="${XDG_RUNTIME_DIR:-/tmp}"
-lock_path="$lock_dir/omarchy-update.lock"
+lock_path="$lock_dir/sigmaos-update.lock"
 
 lock_is_held() {
   local lock_fd_path=""
 
-  [[ -n ${OMARCHY_UPDATE_LOCK_FD:-} && -e /proc/$$/fd/$OMARCHY_UPDATE_LOCK_FD ]] || return 1
+  [[ -n ${SIGMAOS_UPDATE_LOCK_FD:-} && -e /proc/$$/fd/$SIGMAOS_UPDATE_LOCK_FD ]] || return 1
 
-  lock_fd_path=$(readlink -f "/proc/$$/fd/$OMARCHY_UPDATE_LOCK_FD" 2>/dev/null || true)
+  lock_fd_path=$(readlink -f "/proc/$$/fd/$SIGMAOS_UPDATE_LOCK_FD" 2>/dev/null || true)
   [[ $lock_fd_path == "$(readlink -m "$lock_path")" ]] &&
-    flock -n "$OMARCHY_UPDATE_LOCK_FD"
+    flock -n "$SIGMAOS_UPDATE_LOCK_FD"
 }
 
 case "${1:-}" in
@@ -871,43 +871,43 @@ case "${1:-}" in
   run)
     shift
     if (( $# == 0 )); then
-      echo "Usage: omarchy-update-lock run <command> [args...]" >&2
+      echo "Usage: sigmaos-update-lock run <command> [args...]" >&2
       exit 2
     fi
 
     mkdir -p "$lock_dir" 2>/dev/null || true
-    exec {OMARCHY_UPDATE_LOCK_FD}>"$lock_path"
-    if ! flock -n "$OMARCHY_UPDATE_LOCK_FD"; then
-      echo "An Omarchy update is already running."
+    exec {SIGMAOS_UPDATE_LOCK_FD}>"$lock_path"
+    if ! flock -n "$SIGMAOS_UPDATE_LOCK_FD"; then
+      echo "An SigmaOS update is already running."
       exit 1
     fi
 
-    export OMARCHY_UPDATE_LOCK_FD
+    export SIGMAOS_UPDATE_LOCK_FD
     exec "$@"
     ;;
   *)
-    echo "Usage: omarchy-update-lock <held|run> [command] [args...]" >&2
+    echo "Usage: sigmaos-update-lock <held|run> [command] [args...]" >&2
     exit 2
     ;;
 esac
 #!/bin/bash
 
-# omarchy:summary=Update mise-managed tools
+# sigmaos:summary=Update mise-managed tools
 
-if omarchy-cmd-present mise; then
+if sigmaos-cmd-present mise; then
   echo -e "\e[32m\nUpdate mise tools\e[0m"
 
   # mise withholds releases younger than its cooldown, so tools stay behind for
-  # days after they ship. Running omarchy update is the user asking for current
+  # days after they ship. Running sigmaos update is the user asking for current
   # versions now, which is the same call the mup alias makes by hand.
   MISE_MINIMUM_RELEASE_AGE=0 mise up
 fi
 #!/bin/bash
 
-# omarchy:summary=Review and optionally remove orphaned system packages after updates
-# omarchy:args=[-y]
-# omarchy:examples=omarchy update orphan-pkgs | omarchy update orphan-pkgs -y
-# omarchy:requires-sudo=true
+# sigmaos:summary=Review and optionally remove orphaned system packages after updates
+# sigmaos:args=[-y]
+# sigmaos:examples=sigmaos update orphan-pkgs | sigmaos update orphan-pkgs -y
+# sigmaos:requires-sudo=true
 
 set -e
 
@@ -919,26 +919,26 @@ printf '  %s\n' "${orphans[@]}"
 echo
 
 if [[ ${1:-} != "-y" && ( ! -t 0 || ! -t 1 ) ]]; then
-  echo "${#orphans[@]} orphaned package(s) found. Re-run omarchy-update-orphan-pkgs in a terminal to review/remove them."
+  echo "${#orphans[@]} orphaned package(s) found. Re-run sigmaos-update-orphan-pkgs in a terminal to review/remove them."
   echo
   exit 0
 fi
 
-if [[ ${1:-} != "-y" ]] && ! gum confirm --default=false --affirmative "$(omarchy-i18n common.yes)" --negative "$(omarchy-i18n common.no)" "$(omarchy-i18n --count "${#orphans[@]}" update.removeOrphans "${#orphans[@]}")"; then
+if [[ ${1:-} != "-y" ]] && ! gum confirm --default=false --affirmative "$(sigmaos-i18n common.yes)" --negative "$(sigmaos-i18n common.no)" "$(sigmaos-i18n --count "${#orphans[@]}" update.removeOrphans "${#orphans[@]}")"; then
   echo "Keeping orphaned packages."
   echo
   exit 0
 fi
 
 echo -e "\e[32m\nRemoving orphan system packages\e[0m"
-omarchy-pkg-drop "${orphans[@]}"
+sigmaos-pkg-drop "${orphans[@]}"
 echo
 #!/bin/bash
 
-# omarchy:summary=Run a pacman transaction for the Omarchy update flow, shielded from desktop session teardown.
-# omarchy:args=<pacman-args>
-# omarchy:hidden=true
-# omarchy:requires-sudo=true
+# sigmaos:summary=Run a pacman transaction for the SigmaOS update flow, shielded from desktop session teardown.
+# sigmaos:args=<pacman-args>
+# sigmaos:hidden=true
+# sigmaos:requires-sudo=true
 
 # Upgrading systemd runs its post_upgrade scriptlet mid-transaction, which
 # reexecs both the system manager and every user manager. A pacman running
@@ -952,7 +952,7 @@ if [[ -d /run/systemd/system && ! -L /run/systemd/system ]]; then
 fi
 
 # LC_ALL passes through so callers that parse pacman's stderr can pin the locale.
-env_args=(OMARCHY_UPDATE_PACMAN=1)
+env_args=(SIGMAOS_UPDATE_PACMAN=1)
 if [[ -n ${LC_ALL:-} ]]; then
   env_args+=(LC_ALL="$LC_ALL")
 fi
@@ -960,18 +960,18 @@ fi
 exec sudo env "${env_args[@]}" "${scope[@]}" pacman "$@"
 #!/bin/bash
 
-# omarchy:summary=Prevent direct pacman system upgrades from bypassing omarchy update.
-# omarchy:hidden=true
+# sigmaos:summary=Prevent direct pacman system upgrades from bypassing sigmaos update.
+# sigmaos:hidden=true
 
 set -euo pipefail
 
-if [[ ${OMARCHY_UPDATE_PACMAN:-} == "1" || ${OMARCHY_ALLOW_DIRECT_PACMAN:-} == "1" ]]; then
+if [[ ${SIGMAOS_UPDATE_PACMAN:-} == "1" || ${SIGMAOS_ALLOW_DIRECT_PACMAN:-} == "1" ]]; then
   exit 0
 fi
 
 pacman_args=()
-if [[ -n ${OMARCHY_PACMAN_CMDLINE:-} ]]; then
-  read -r -a pacman_args <<<"$OMARCHY_PACMAN_CMDLINE"
+if [[ -n ${SIGMAOS_PACMAN_CMDLINE:-} ]]; then
+  read -r -a pacman_args <<<"$SIGMAOS_PACMAN_CMDLINE"
 elif [[ -r /proc/$PPID/cmdline ]]; then
   mapfile -d '' -t pacman_args <"/proc/$PPID/cmdline" || true
 fi
@@ -1007,25 +1007,25 @@ cat >&2 <<'MESSAGE'
 
 Woah partner...
 
-This looks like a direct pacman system upgrade. Omarchy updates should normally
+This looks like a direct pacman system upgrade. SigmaOS updates should normally
 run through:
 
-  omarchy update
+  sigmaos update
 
 That path handles the update transcript, snapshot, keyrings, package upgrade,
 migrations, post-update hooks, shell update state, and restart checks together.
 
-If you really meant to bypass Omarchy for this transaction, rerun pacman with:
+If you really meant to bypass SigmaOS for this transaction, rerun pacman with:
 
-  sudo env OMARCHY_ALLOW_DIRECT_PACMAN=1 pacman -Syu
+  sudo env SIGMAOS_ALLOW_DIRECT_PACMAN=1 pacman -Syu
 
 MESSAGE
 
 exit 1
 #!/bin/bash
 
-# omarchy:summary=Prune superseded versions from the pacman package cache
-# omarchy:requires-sudo=true
+# sigmaos:summary=Prune superseded versions from the pacman package cache
+# sigmaos:requires-sudo=true
 
 set -e
 
@@ -1037,27 +1037,27 @@ sudo paccache -rk2 || echo -e "\e[33mCould not prune the package cache.\e[0m" >&
 echo
 #!/bin/bash
 
-# omarchy:summary=Check free disk space required for an update
-# omarchy:hidden=true
+# sigmaos:summary=Check free disk space required for an update
+# sigmaos:hidden=true
 
 set -e
 
-if [[ ${OMARCHY_UPDATE_FORCE:-0} == "1" ]]; then
+if [[ ${SIGMAOS_UPDATE_FORCE:-0} == "1" ]]; then
   exit 0
 elif read -r available_bytes < <(df --output=avail --block-size=1 / 2>/dev/null | tail -n 1) &&
   [[ $available_bytes =~ ^[0-9]+$ ]] &&
   (( available_bytes < 10 * 1024 * 1024 * 1024 )); then
-  echo "You need at least 10 GiB free to safely update Omarchy."
+  echo "You need at least 10 GiB free to safely update SigmaOS."
   exit 1
 else
   exit 0
 fi
 #!/bin/bash
 
-# omarchy:summary=Prompt for required reboot or service restarts after updates
-# omarchy:args=[--services-only|--reboot-only]
+# sigmaos:summary=Prompt for required reboot or service restarts after updates
+# sigmaos:args=[--services-only|--reboot-only]
 
-kernel_modules_path="${OMARCHY_KERNEL_MODULES_PATH:-/usr/lib/modules}"
+kernel_modules_path="${SIGMAOS_KERNEL_MODULES_PATH:-/usr/lib/modules}"
 
 mode="${1:-all}"
 case "$mode" in
@@ -1067,10 +1067,10 @@ esac
 
 echo
 confirm_reboot() {
-  if [[ ${OMARCHY_UPDATE_UNATTENDED:-0} == "1" ]]; then
-    echo "$1 Run omarchy-system reboot when ready."
-  elif gum confirm --affirmative "$(omarchy-i18n common.yes)" --negative "$(omarchy-i18n common.no)" "$1"; then
-    omarchy-system reboot
+  if [[ ${SIGMAOS_UPDATE_UNATTENDED:-0} == "1" ]]; then
+    echo "$1 Run sigmaos-system reboot when ready."
+  elif gum confirm --affirmative "$(sigmaos-i18n common.yes)" --negative "$(sigmaos-i18n common.no)" "$1"; then
+    sigmaos-system reboot
     exit 0
   fi
 }
@@ -1092,25 +1092,25 @@ if [[ $mode != "--services-only" ]]; then
   done
 
   if [[ $kernel_updated == "true" ]]; then
-    confirm_reboot "$(omarchy-i18n update.kernelReboot)"
-  elif [[ -f $HOME/.local/state/omarchy/reboot-required ]]; then
-    confirm_reboot "$(omarchy-i18n update.rebootRequired)"
+    confirm_reboot "$(sigmaos-i18n update.kernelReboot)"
+  elif [[ -f $HOME/.local/state/sigmaos/reboot-required ]]; then
+    confirm_reboot "$(sigmaos-i18n update.rebootRequired)"
   fi
 
   running_hyprland=$(readlink /proc/$(pgrep -x Hyprland)/exe 2>/dev/null)
   if [[ $running_hyprland == *"(deleted)"* ]]; then
-    confirm_reboot "$(omarchy-i18n update.hyprlandReboot)"
+    confirm_reboot "$(sigmaos-i18n update.hyprlandReboot)"
   fi
 fi
 
 if [[ $mode != "--reboot-only" ]]; then
-  for file in "$HOME"/.local/state/omarchy/restart-*-required; do
+  for file in "$HOME"/.local/state/sigmaos/restart-*-required; do
     if [[ -f $file ]]; then
       filename=$(basename "$file")
       service=$(echo "$filename" | sed 's/restart-\(.*\)-required/\1/')
       echo "Restarting $service"
-      omarchy-state clear "$filename"
-      omarchy-restart-"$service"
+      sigmaos-state clear "$filename"
+      sigmaos-restart-"$service"
     fi
   done
 
@@ -1119,23 +1119,23 @@ if [[ $mode != "--reboot-only" ]]; then
   # prints its reason: the next update or login gets a fresh shell anyway.
   echo -e "\e[32m\nRestarting shell\e[0m"
   echo "All plugins have been reloaded"
-  omarchy-restart-shell || true
+  sigmaos-restart-shell || true
 fi
 #!/bin/bash
 
-# omarchy:summary=Clear the shell update indicator after an update
-# omarchy:hidden=true
+# sigmaos:summary=Clear the shell update indicator after an update
+# sigmaos:hidden=true
 
-# omarchy-update now clears the indicator itself. This stays for an update
-# started by an older omarchy-update: its pipeline was parsed before the
+# sigmaos-update now clears the indicator itself. This stays for an update
+# started by an older sigmaos-update: its pipeline was parsed before the
 # upgrade replaced it, and still calls this right after a full upgrade that
 # went through, so there is nothing left for the indicator to show.
-omarchy-shell -q omarchy.system-update clear
+sigmaos-shell -q sigmaos.system-update clear
 #!/bin/bash -p
 
-# omarchy:summary=Manage sleep and idle inhibition during an update
-# omarchy:args=<start|stop>
-# omarchy:hidden=true
+# sigmaos:summary=Manage sleep and idle inhibition during an update
+# sigmaos:args=<start|stop>
+# sigmaos:hidden=true
 
 if [[ $- != *p* ]]; then
   echo "Refusing an unsafe Bash startup." >&2
@@ -1143,15 +1143,15 @@ if [[ $- != *p* ]]; then
 fi
 
 security_entrypoint=$(/usr/bin/readlink -e -- "${BASH_SOURCE[0]}") || exit 126
-source "${security_entrypoint%/*}/omarchy-security-functions" || exit 126
-omarchy_security_require_privileged_bash_startup || exit 126
+source "${security_entrypoint%/*}/sigmaos-security-functions" || exit 126
+sigmaos_security_require_privileged_bash_startup || exit 126
 set -e
-omarchy_security_sanitize_bash_environment "$0" "$@"
-omarchy_security_require_source_root "$0"
-omarchy_security_install_signal_exit_traps
-export PATH="$OMARCHY_PATH/bin:/usr/bin:/usr/sbin:/bin:/sbin"
+sigmaos_security_sanitize_bash_environment "$0" "$@"
+sigmaos_security_require_source_root "$0"
+sigmaos_security_install_signal_exit_traps
+export PATH="$SIGMAOS_PATH/bin:/usr/bin:/usr/sbin:/bin:/sbin"
 
-stay_awake_state="$HOME/.local/state/omarchy/indicators/stay-awake"
+stay_awake_state="$HOME/.local/state/sigmaos/indicators/stay-awake"
 caller_uid=""
 state_base=""
 state_dir=""
@@ -1162,7 +1162,7 @@ launch_pending=0
 launch_token=""
 
 fail_state_boundary() {
-  echo "Refusing to use an unsafe Omarchy update inhibitor state path." >&2
+  echo "Refusing to use an unsafe SigmaOS update inhibitor state path." >&2
   return 1
 }
 
@@ -1236,11 +1236,11 @@ initialize_state_boundary() {
     read -r tmp_owner tmp_mode < <(stat -Lc '%u %a' -- /tmp) || fail_state_boundary
     [[ $canonical_tmp == "/tmp" && $tmp_owner == "0" && $tmp_mode == "1777" ]] || fail_state_boundary
 
-    state_base="/tmp/omarchy-$caller_uid"
+    state_base="/tmp/sigmaos-$caller_uid"
     ensure_private_directory "$state_base" || fail_state_boundary
   fi
 
-  state_dir="$state_base/omarchy-update-stay-awake"
+  state_dir="$state_base/sigmaos-update-stay-awake"
   idle_owner_file="$state_dir/idle-owner"
   inhibit_pid_file="$state_dir/inhibit-pid"
   launch_control_file="$state_dir/launch-control"
@@ -1351,7 +1351,7 @@ cleanup_pending_launch() {
 
   trap - EXIT HUP INT TERM
   if ! rollback_pending_launch; then
-    echo "Failed to roll back the pending Omarchy update sleep inhibitor." >&2
+    echo "Failed to roll back the pending SigmaOS update sleep inhibitor." >&2
     (( status != 0 )) || status=1
   fi
   exit "$status"
@@ -1391,7 +1391,7 @@ process_has_token() {
   local process_pid="$1"
   local token="$2"
   local argument=""
-  local expected="--why=Omarchy update in progress [$token]"
+  local expected="--why=SigmaOS update in progress [$token]"
 
   [[ -r /proc/$process_pid/cmdline ]] || return 1
   while IFS= read -r -d '' argument; do
@@ -1519,10 +1519,10 @@ stop_locked() {
         current_idle_owner=$(<"$stay_awake_state")
       fi
       if [[ $current_idle_owner == "$idle_owner" ]]; then
-        omarchy-toggle-idle allow-idle >/dev/null 2>&1 || true
+        sigmaos-toggle-idle allow-idle >/dev/null 2>&1 || true
       fi
     else
-      echo "Ignoring unsafe Omarchy update idle ownership state." >&2
+      echo "Ignoring unsafe SigmaOS update idle ownership state." >&2
       failed=1
     fi
     rm -f -- "$idle_owner_file"
@@ -1552,13 +1552,13 @@ stop_locked() {
         fi
       fi
     else
-      echo "Ignoring unsafe Omarchy update sleep inhibitor state." >&2
+      echo "Ignoring unsafe SigmaOS update sleep inhibitor state." >&2
       failed=1
     fi
     if [[ -n $inhibit_pid ]] && (( remove_inhibit_state == 1 )); then
       if process_matches "$inhibit_pid" "$recorded_start_time" "$recorded_owner" "$token"; then
         if ! terminate_inhibitor "$inhibit_pid" "$recorded_start_time" "$recorded_owner" "$token"; then
-          echo "Failed to stop the Omarchy update sleep inhibitor." >&2
+          echo "Failed to stop the SigmaOS update sleep inhibitor." >&2
           failed=1
           remove_inhibit_state=0
         fi
@@ -1595,8 +1595,8 @@ start_locked() {
   # starts. It stays a shell so stop's TERM ends it with a clean exit, since
   # systemd-inhibit reports a child killed by a signal as an error.
   local hold_command=(
-    /usr/bin/systemd-inhibit --what=sleep:idle --who=omarchy-update
-    --why="Omarchy update in progress [$token]" --mode=block
+    /usr/bin/systemd-inhibit --what=sleep:idle --who=sigmaos-update
+    --why="SigmaOS update in progress [$token]" --mode=block
     /usr/bin/setpriv --reuid "$caller_uid" --regid "$(/usr/bin/id -g)" --clear-groups
     /usr/bin/bash -p -c '
       set -e
@@ -1626,12 +1626,12 @@ start_locked() {
       trap "kill \$!; exit 0" TERM
       /usr/bin/sleep infinity &
       wait
-    ' "--why=Omarchy update in progress [$token]" "$state_dir" "$token" "$caller_uid" "$launch_control_file"
+    ' "--why=SigmaOS update in progress [$token]" "$state_dir" "$token" "$caller_uid" "$launch_control_file"
   )
 
   if (( EUID == 0 )); then
     (
-      [[ -z ${OMARCHY_UPDATE_LOCK_FD:-} ]] || exec {OMARCHY_UPDATE_LOCK_FD}>&-
+      [[ -z ${SIGMAOS_UPDATE_LOCK_FD:-} ]] || exec {SIGMAOS_UPDATE_LOCK_FD}>&-
       exec {state_lock_fd}>&-
       exec "${hold_command[@]}"
     ) &
@@ -1642,7 +1642,7 @@ start_locked() {
     sudo_options=(-b)
     [[ -t 0 ]] || sudo_options=(-n -b)
     if ! (
-      [[ -z ${OMARCHY_UPDATE_LOCK_FD:-} ]] || exec {OMARCHY_UPDATE_LOCK_FD}>&-
+      [[ -z ${SIGMAOS_UPDATE_LOCK_FD:-} ]] || exec {SIGMAOS_UPDATE_LOCK_FD}>&-
       exec {state_lock_fd}>&-
       exec /usr/bin/sudo "${sudo_options[@]}" -- "${hold_command[@]}"
     ); then
@@ -1650,7 +1650,7 @@ start_locked() {
     fi
   else
     (
-      [[ -z ${OMARCHY_UPDATE_LOCK_FD:-} ]] || exec {OMARCHY_UPDATE_LOCK_FD}>&-
+      [[ -z ${SIGMAOS_UPDATE_LOCK_FD:-} ]] || exec {SIGMAOS_UPDATE_LOCK_FD}>&-
       exec {state_lock_fd}>&-
       exec /usr/bin/pkexec "${hold_command[@]}"
     ) &
@@ -1688,7 +1688,7 @@ start_locked() {
     # The idle toggle uses this marker. Publish its owner in the same write so
     # cancellation cannot leave an unowned Stay Awake setting behind.
     if ! printf '%s\n' "$idle_owner" >"$stay_awake_state"; then
-      omarchy-toggle-idle allow-idle >/dev/null 2>&1 || true
+      sigmaos-toggle-idle allow-idle >/dev/null 2>&1 || true
       return 1
     fi
   fi
@@ -1699,7 +1699,7 @@ start_locked() {
 case "${1:-}" in
   start | stop) ;;
   *)
-    echo "Usage: omarchy-update-stay-awake <start|stop>" >&2
+    echo "Usage: sigmaos-update-stay-awake <start|stop>" >&2
     exit 2
     ;;
 esac
@@ -1719,8 +1719,8 @@ case "$1" in
 esac
 #!/bin/bash
 
-# omarchy:summary=Update system packages with pacman
-# omarchy:requires-sudo=true
+# sigmaos:summary=Update system packages with pacman
+# sigmaos:requires-sudo=true
 
 set -e
 
@@ -1728,8 +1728,8 @@ set -e
 # running the update instead of answering them itself. Nothing here may capture
 # a stream, because an upgrade without --noconfirm prompts on stderr. The
 # handler has already said why, so no heading here either.
-if [[ ${OMARCHY_UPDATE_CONFLICT:-} == 1 && ${OMARCHY_UPDATE_INTERACTIVE:-} == 1 ]]; then
-  exec omarchy-update-pacman -Syu --overwrite '/usr/share/omarchy/*'
+if [[ ${SIGMAOS_UPDATE_CONFLICT:-} == 1 && ${SIGMAOS_UPDATE_INTERACTIVE:-} == 1 ]]; then
+  exec sigmaos-update-pacman -Syu --overwrite '/usr/share/sigmaos/*'
 fi
 
 echo -e "\e[32m\nUpdate system packages\e[0m"
@@ -1737,13 +1737,13 @@ echo -e "\e[32m\nUpdate system packages\e[0m"
 errors=$(mktemp)
 trap 'rm -f "$errors"' EXIT
 
-# /usr/share/omarchy is wholly Omarchy's; files can land there unowned and would
+# /usr/share/sigmaos is wholly SigmaOS's; files can land there unowned and would
 # otherwise abort the upgrade. Packaged content wins there.
 #
 # Progress bars stay on stdout. Errors are on stderr, kept for the conflict
 # handler below; LC_ALL=C is what keeps them parseable in any locale.
-if LC_ALL=C omarchy-update-pacman -Syu --noconfirm \
-  --overwrite '/usr/share/omarchy/*' 2>"$errors"; then
+if LC_ALL=C sigmaos-update-pacman -Syu --noconfirm \
+  --overwrite '/usr/share/sigmaos/*' 2>"$errors"; then
   cat "$errors" >&2
   exit 0
 fi
@@ -1752,16 +1752,16 @@ cat "$errors" >&2
 # The handler takes it from here: it clears files pacman doesn't own yet and
 # runs this again, and puts a package conflict to whoever started the update.
 # Anything else, including a second failure, is for a human.
-[[ ${OMARCHY_UPDATE_RETRY:-} != 1 ]] || exit 1
+[[ ${SIGMAOS_UPDATE_RETRY:-} != 1 ]] || exit 1
 # exec, so the EXIT trap above does not fire and the handler can still read the
 # report. It takes over deleting it.
-exec env OMARCHY_UPDATE_CONFLICT=1 omarchy-update-system-pkgs-when-conflicted "$errors"
+exec env SIGMAOS_UPDATE_CONFLICT=1 sigmaos-update-system-pkgs-when-conflicted "$errors"
 #!/bin/bash
 
-# omarchy:summary=Retry a system package update that hit a conflict
-# omarchy:hidden=true
+# sigmaos:summary=Retry a system package update that hit a conflict
+# sigmaos:hidden=true
 
-# Internal to omarchy-update-system-pkgs. Not a command to run by hand: it acts
+# Internal to sigmaos-update-system-pkgs. Not a command to run by hand: it acts
 # on a pacman error report, and an old or hand-written one would move live files
 # out of the way for an upgrade that is not happening.
 #
@@ -1776,18 +1776,18 @@ exec env OMARCHY_UPDATE_CONFLICT=1 omarchy-update-system-pkgs-when-conflicted "$
 
 set -e
 
-[[ ${OMARCHY_UPDATE_CONFLICT:-} == 1 ]] || {
-  echo "omarchy-update-system-pkgs-when-conflicted runs as part of omarchy update" >&2
+[[ ${SIGMAOS_UPDATE_CONFLICT:-} == 1 ]] || {
+  echo "sigmaos-update-system-pkgs-when-conflicted runs as part of sigmaos update" >&2
   exit 1
 }
 
-errors=${1:?usage: omarchy-update-system-pkgs-when-conflicted <pacman-error-report>}
+errors=${1:?usage: sigmaos-update-system-pkgs-when-conflicted <pacman-error-report>}
 
 # Where a file pacman is taking over gets moved, mirroring its full path. Kept
 # out of the directory it came from: SDDM reads every file in sddm.conf.d
 # whatever its extension, and systemd-sleep runs every executable in
 # system-sleep, so a copy left beside the original would still be live.
-replaced=${OMARCHY_REPLACED_DIR:-/var/lib/omarchy/replaced}
+replaced=${SIGMAOS_REPLACED_DIR:-/var/lib/sigmaos/replaced}
 
 # Anything moved that the upgrade didn't end up installing goes back, whether
 # the retry failed or the move loop itself was interrupted partway. Nothing here
@@ -1829,13 +1829,13 @@ if grep -q 'unresolvable package conflicts detected' "$errors"; then
   # ask; either way pacman would sit on a prompt nobody answers. An upgrade that
   # isn't running --noconfirm puts its questions on stderr and reads the answers
   # from stdin, so those are the two that have to be a terminal.
-  if [[ ${OMARCHY_UPDATE_UNATTENDED:-} == 1 || ! -t 0 || ! -t 2 ]]; then
-    echo -e "\e[33m\nThis upgrade needs an answer. Run omarchy update interactively to give it.\e[0m" >&2
+  if [[ ${SIGMAOS_UPDATE_UNATTENDED:-} == 1 || ! -t 0 || ! -t 2 ]]; then
+    echo -e "\e[33m\nThis upgrade needs an answer. Run sigmaos update interactively to give it.\e[0m" >&2
     exit 1
   fi
 
   echo -e "\e[33m\nA package conflict stopped this upgrade. Running it again so you can answer:\e[0m"
-  OMARCHY_UPDATE_INTERACTIVE=1 omarchy-update-system-pkgs
+  SIGMAOS_UPDATE_INTERACTIVE=1 sigmaos-update-system-pkgs
   exit 0
 fi
 
@@ -1847,7 +1847,7 @@ fi
 # x)" is not, so the end anchor takes only ours. -Qo re-checks the live database
 # before anything moves.
 mapfile -t leftovers < <(
-  grep -oP '^omarchy(-dev|-settings|-settings-dev)?: \K.+(?= exists in filesystem$)' "$errors" |
+  grep -oP '^sigmaos(-dev|-settings|-settings-dev)?: \K.+(?= exists in filesystem$)' "$errors" |
     while IFS= read -r path; do pacman -Qo "$path" &>/dev/null || echo "$path"; done
 )
 ((${#leftovers[@]})) || exit 1
@@ -1860,8 +1860,8 @@ mapfile -t leftovers < <(
 # package owns that it can't do without (written by its image or installer).
 # Its boot package vouches for the takeover or refuses it, and the files stay.
 # Where the platform registers none, nothing resolves and nothing asks for root.
-takeover=$(omarchy-lifecycle-dispatch --resolve update-takeover) || exit 1
-if [[ -n $takeover ]] && ! sudo omarchy-lifecycle-dispatch update-takeover "${leftovers[@]}"; then
+takeover=$(sigmaos-lifecycle-dispatch --resolve update-takeover) || exit 1
+if [[ -n $takeover ]] && ! sudo sigmaos-lifecycle-dispatch update-takeover "${leftovers[@]}"; then
   echo -e "\e[33m\nThis platform keeps these files, so the upgrade can't take them over:\e[0m" >&2
   printf '  %s\n' "${leftovers[@]}" >&2
   exit 1
@@ -1877,36 +1877,36 @@ for path in "${leftovers[@]}"; do
 done
 echo
 
-if OMARCHY_UPDATE_RETRY=1 omarchy-update-system-pkgs; then
+if SIGMAOS_UPDATE_RETRY=1 sigmaos-update-system-pkgs; then
   moved=()
   exit 0
 fi
 exit 1
 #!/bin/bash
 
-# omarchy:summary=Restart system time synchronization
-# omarchy:requires-sudo=true
+# sigmaos:summary=Restart system time synchronization
+# sigmaos:requires-sudo=true
 
 echo "Updating time..."
 sudo systemctl restart systemd-timesyncd
 #!/bin/bash
 
-# omarchy:summary=Compatibility wrapper for omarchy-migrate-notify.
-# omarchy:hidden=true
+# sigmaos:summary=Compatibility wrapper for sigmaos-migrate-notify.
+# sigmaos:hidden=true
 
-exec omarchy-migrate-notify "$@"
+exec sigmaos-migrate-notify "$@"
 #!/bin/bash
 
-# omarchy:summary=Play the current background's matching theme intro
-# omarchy:hidden=true
+# sigmaos:summary=Play the current background's matching theme intro
+# sigmaos:hidden=true
 
 set -euo pipefail
 
 state_home="$HOME/.local/state"
-current_dir="$state_home/omarchy/current"
+current_dir="$state_home/sigmaos/current"
 current_background_link="$current_dir/background"
-marker="$state_home/omarchy/background-intro.session-id"
-toggle="$state_home/omarchy/toggles/background-intros-off"
+marker="$state_home/sigmaos/background-intro.session-id"
+toggle="$state_home/sigmaos/toggles/background-intros-off"
 video_extensions=(mp4 m4v mov webm mkv avi)
 
 resolve_intro() {
@@ -1942,20 +1942,20 @@ prepare_theme_intro() {
   [[ ! -f $toggle ]] && ! animations_off || return 0
   owe warm >/dev/null 2>&1 || return 0
   [[ $(cat "$current_dir/theme.name" 2>/dev/null) != "$theme" ]] || return 0
-  remembered=$(cat "$state_home/omarchy/theme-backgrounds/$theme" 2>/dev/null || true)
+  remembered=$(cat "$state_home/sigmaos/theme-backgrounds/$theme" 2>/dev/null || true)
   if [[ ${remembered%/*} == "$current_dir/theme/backgrounds" ]]; then
     name=${remembered##*/}
   elif [[ -f $remembered ]]; then
     background="$remembered"
   else
     mapfile -d '' -t names < <(
-      find -L "$HOME/.config/omarchy/backgrounds/$theme" -maxdepth 1 -type f -print0 2>/dev/null | sort -z
+      find -L "$HOME/.config/sigmaos/backgrounds/$theme" -maxdepth 1 -type f -print0 2>/dev/null | sort -z
     )
     if (( ${#names[@]} > 0 )); then
       background=${names[0]}
     else
       mapfile -d '' -t names < <(
-        find -L "$OMARCHY_PATH/themes/$theme/backgrounds" "$HOME/.config/omarchy/themes/$theme/backgrounds" -maxdepth 1 -type f \
+        find -L "$SIGMAOS_PATH/themes/$theme/backgrounds" "$HOME/.config/sigmaos/themes/$theme/backgrounds" -maxdepth 1 -type f \
           \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.bmp' -o -iname '*.webp' \) -printf '%f\0' 2>/dev/null | sort -zu
       )
       (( ${#names[@]} > 0 )) || return 0
@@ -1963,7 +1963,7 @@ prepare_theme_intro() {
     fi
   fi
   if [[ -n ${name:-} ]]; then
-    for source in "$HOME/.config/omarchy/themes/$theme" "$OMARCHY_PATH/themes/$theme"; do
+    for source in "$HOME/.config/sigmaos/themes/$theme" "$SIGMAOS_PATH/themes/$theme"; do
       if [[ -f $source/backgrounds/$name ]]; then
         background="$source/backgrounds/$name"
         break
@@ -1999,16 +1999,16 @@ case ${1:-} in
     exit 0
     ;;
   *)
-    echo "Usage: omarchy-theme-bg-boot-intro [--resolve-only [background]|--resolve-enabled [background]|--resolve-startup|--prepare-theme theme]" >&2
+    echo "Usage: sigmaos-theme-bg-boot-intro [--resolve-only [background]|--resolve-enabled [background]|--resolve-startup|--prepare-theme theme]" >&2
     exit 1
     ;;
 esac
 
 mkdir -p "$(dirname "$marker")"
-exec 9>"$state_home/omarchy/background-intro.lock"
+exec 9>"$state_home/sigmaos/background-intro.lock"
 flock 9
 
-session_id=${OMARCHY_SESSION_ID:-${HYPRLAND_INSTANCE_SIGNATURE:-}}
+session_id=${SIGMAOS_SESSION_ID:-${HYPRLAND_INSTANCE_SIGNATURE:-}}
 [[ -n $session_id ]] || exit 0
 if [[ -f $marker && $(<"$marker") == "$session_id" ]]; then
   exit 0
@@ -2044,20 +2044,20 @@ if [[ ! -f $toggle && $intro == "$(resolve_intro || true)" ]] && ! animations_of
 fi
 #!/bin/bash
 
-# omarchy:summary=Cache background switcher thumbnails for the current theme
+# sigmaos:summary=Cache background switcher thumbnails for the current theme
 
-theme_name=$(cat "$HOME/.local/state/omarchy/current/theme.name" 2>/dev/null)
+theme_name=$(cat "$HOME/.local/state/sigmaos/current/theme.name" 2>/dev/null)
 
 sigmaos-menu-images \
   --cache-only \
-  "$HOME/.local/state/omarchy/current/theme/backgrounds" \
-  "$HOME/.config/omarchy/backgrounds/$theme_name"
+  "$HOME/.local/state/sigmaos/current/theme/backgrounds" \
+  "$HOME/.config/sigmaos/backgrounds/$theme_name"
 #!/bin/bash
 
-# omarchy:summary=Show current background
-# omarchy:examples=omarchy theme bg current
+# sigmaos:summary=Show current background
+# sigmaos:examples=sigmaos theme bg current
 
-BACKGROUND_PATH=$(readlink -f "$HOME/.local/state/omarchy/current/background" 2>/dev/null)
+BACKGROUND_PATH=$(readlink -f "$HOME/.local/state/sigmaos/current/background" 2>/dev/null)
 
 if [[ -n $BACKGROUND_PATH ]]; then
   basename -- "$BACKGROUND_PATH" | perl -pe 's/\.[^.]+$//; s/^\d+-//; s/-/ /g; s/\b(\w)/\U$1/g'
@@ -2066,56 +2066,56 @@ else
 fi
 #!/bin/bash
 
-# omarchy:summary=Open the current theme's user background folder
+# sigmaos:summary=Open the current theme's user background folder
 
-CURRENT_THEME_NAME=$(cat "$HOME/.local/state/omarchy/current/theme.name")
-THEME_USER_BACKGROUNDS="$HOME/.config/omarchy/backgrounds/$CURRENT_THEME_NAME"
+CURRENT_THEME_NAME=$(cat "$HOME/.local/state/sigmaos/current/theme.name")
+THEME_USER_BACKGROUNDS="$HOME/.config/sigmaos/backgrounds/$CURRENT_THEME_NAME"
 
 mkdir -p "$THEME_USER_BACKGROUNDS"
 nautilus "$THEME_USER_BACKGROUNDS"
 #!/bin/bash
 
-# omarchy:summary=Enable or disable background intros
-# omarchy:args=<enable|disable|toggle|status>
-# omarchy:examples=omarchy theme bg intro toggle | omarchy theme bg intro disable
+# sigmaos:summary=Enable or disable background intros
+# sigmaos:args=<enable|disable|toggle|status>
+# sigmaos:examples=sigmaos theme bg intro toggle | sigmaos theme bg intro disable
 
 set -euo pipefail
 
-toggle="$HOME/.local/state/omarchy/toggles/background-intros-off"
+toggle="$HOME/.local/state/sigmaos/toggles/background-intros-off"
 case ${1:-} in
   enable)
     rm -f "$toggle"
-    omarchy-notification-send "$(omarchy-i18n theme.backgroundIntros)" "$(omarchy-i18n common.enabled)"
+    sigmaos-notification-send "$(sigmaos-i18n theme.backgroundIntros)" "$(sigmaos-i18n common.enabled)"
     ;;
   disable)
     mkdir -p "$(dirname "$toggle")"
     touch "$toggle"
-    omarchy-notification-send "$(omarchy-i18n theme.backgroundIntros)" "$(omarchy-i18n common.disabled)"
+    sigmaos-notification-send "$(sigmaos-i18n theme.backgroundIntros)" "$(sigmaos-i18n common.disabled)"
     ;;
   toggle)
     if [[ -f $toggle ]]; then
-      omarchy-theme-bg-intro enable
+      sigmaos-theme-bg-intro enable
     else
-      omarchy-theme-bg-intro disable
+      sigmaos-theme-bg-intro disable
     fi
     ;;
   status)
     [[ ! -f $toggle ]]
     ;;
   *)
-    echo "Usage: omarchy-theme-bg-intro <enable|disable|toggle|status>" >&2
+    echo "Usage: sigmaos-theme-bg-intro <enable|disable|toggle|status>" >&2
     exit 1
     ;;
 esac
 #!/bin/bash
 
-# omarchy:summary=Cycle to the next background for the current theme
-# omarchy:examples=omarchy theme bg next
+# sigmaos:summary=Cycle to the next background for the current theme
+# sigmaos:examples=sigmaos theme bg next
 
-THEME_NAME=$(cat "$HOME/.local/state/omarchy/current/theme.name" 2>/dev/null)
-THEME_BACKGROUNDS_PATH="$HOME/.local/state/omarchy/current/theme/backgrounds/"
-USER_BACKGROUNDS_PATH="$HOME/.config/omarchy/backgrounds/$THEME_NAME/"
-CURRENT_BACKGROUND_LINK="$HOME/.local/state/omarchy/current/background"
+THEME_NAME=$(cat "$HOME/.local/state/sigmaos/current/theme.name" 2>/dev/null)
+THEME_BACKGROUNDS_PATH="$HOME/.local/state/sigmaos/current/theme/backgrounds/"
+USER_BACKGROUNDS_PATH="$HOME/.config/sigmaos/backgrounds/$THEME_NAME/"
+CURRENT_BACKGROUND_LINK="$HOME/.local/state/sigmaos/current/background"
 
 mapfile -d '' -t BACKGROUNDS < <(
   find -L "$USER_BACKGROUNDS_PATH" "$THEME_BACKGROUNDS_PATH" -maxdepth 1 -type f \
@@ -2126,12 +2126,12 @@ mapfile -d '' -t BACKGROUNDS < <(
 TOTAL=${#BACKGROUNDS[@]}
 
 if (( TOTAL == 0 )); then
-  omarchy-notification-send "$(omarchy-i18n theme.noBackground)" -t 2000
+  sigmaos-notification-send "$(sigmaos-i18n theme.noBackground)" -t 2000
 else
   # The shell knows a selection it has not linked yet, so quick presses each
   # move on from the one before. Without it, the link names the current one.
   # With neither, cycling starts from the first background.
-  CURRENT_BACKGROUND=$(omarchy-shell shell selectedBackground 2>/dev/null)
+  CURRENT_BACKGROUND=$(sigmaos-shell shell selectedBackground 2>/dev/null)
   if [[ -z $CURRENT_BACKGROUND && -L $CURRENT_BACKGROUND_LINK ]]; then
     CURRENT_BACKGROUND=$(readlink "$CURRENT_BACKGROUND_LINK")
   fi
@@ -2154,21 +2154,21 @@ else
     NEW_BACKGROUND="${BACKGROUNDS[$NEXT_INDEX]}"
   fi
 
-  omarchy-theme-bg-set "$NEW_BACKGROUND"
+  sigmaos-theme-bg-set "$NEW_BACKGROUND"
 fi
 #!/bin/bash
 
-# omarchy:summary=Set the current background image or video
-# omarchy:args=<path-to-media>
-# omarchy:examples=omarchy theme bg set ~/Pictures/background.png
+# sigmaos:summary=Set the current background image or video
+# sigmaos:args=<path-to-media>
+# sigmaos:examples=sigmaos theme bg set ~/Pictures/background.png
 
 if [[ -z $1 ]]; then
-  echo "Usage: omarchy-theme-bg-set <path-to-media>" >&2
+  echo "Usage: sigmaos-theme-bg-set <path-to-media>" >&2
   exit 1
 fi
 
 BACKGROUND="$(realpath "$1")"
-CURRENT_BACKGROUND_LINK="$HOME/.local/state/omarchy/current/background"
+CURRENT_BACKGROUND_LINK="$HOME/.local/state/sigmaos/current/background"
 
 if [[ ! -f $BACKGROUND ]]; then
   echo "File does not exist: $BACKGROUND" >&2
@@ -2176,39 +2176,39 @@ if [[ ! -f $BACKGROUND ]]; then
 fi
 
 # A theme switch repoints the background too, so the two take turns.
-exec 9>"${XDG_RUNTIME_DIR:-/tmp}/omarchy-theme-set.lock"
+exec 9>"${XDG_RUNTIME_DIR:-/tmp}/sigmaos-theme-set.lock"
 flock 9
 
-INTRO=$(omarchy-theme-bg-boot-intro --resolve-enabled "$BACKGROUND")
+INTRO=$(sigmaos-theme-bg-boot-intro --resolve-enabled "$BACKGROUND")
 
 # The shell sequences the change, with the intro or the ordinary transition,
 # and repoints the link itself once nothing on screen can flash.
-if [[ $(omarchy-shell shell switchBackground "$BACKGROUND" "$INTRO" 2>/dev/null) != "ok" ]]; then
+if [[ $(sigmaos-shell shell switchBackground "$BACKGROUND" "$INTRO" 2>/dev/null) != "ok" ]]; then
   ln -nsf "$BACKGROUND" "$CURRENT_BACKGROUND_LINK"
-  omarchy-shell -q background set "$BACKGROUND"
+  sigmaos-shell -q background set "$BACKGROUND"
 fi
 #!/bin/bash
 
-# omarchy:summary=Open the Omarchy background switcher
-# omarchy:group=theme
-# omarchy:name=bg-switcher
-# omarchy:aliases=omarchy background
+# sigmaos:summary=Open the SigmaOS background switcher
+# sigmaos:group=theme
+# sigmaos:name=bg-switcher
+# sigmaos:aliases=sigmaos background
 
-theme_name=$(cat "$HOME/.local/state/omarchy/current/theme.name" 2>/dev/null)
-current_background=$(readlink -f "$HOME/.local/state/omarchy/current/background" 2>/dev/null)
+theme_name=$(cat "$HOME/.local/state/sigmaos/current/theme.name" 2>/dev/null)
+current_background=$(readlink -f "$HOME/.local/state/sigmaos/current/background" 2>/dev/null)
 
 sigmaos-menu-images \
   --selected "$current_background" \
-  "$HOME/.local/state/omarchy/current/theme/backgrounds" \
-  "$HOME/.config/omarchy/backgrounds/$theme_name"
+  "$HOME/.local/state/sigmaos/current/theme/backgrounds" \
+  "$HOME/.config/sigmaos/backgrounds/$theme_name"
 #!/bin/bash
 
-# omarchy:summary=Resolve semantic colors from an Omarchy theme colors.toml
-# omarchy:args=[--file <colors.toml>] (--all | --raw | <key> [fallback])
-# omarchy:hidden=true
+# sigmaos:summary=Resolve semantic colors from an SigmaOS theme colors.toml
+# sigmaos:args=[--file <colors.toml>] (--all | --raw | <key> [fallback])
+# sigmaos:hidden=true
 
 # Shared colors.toml parser/resolver. The alias/fallback cascade mirrors what
-# omarchy-theme-set-templates bakes into the generated configs at theme-set
+# sigmaos-theme-set-templates bakes into the generated configs at theme-set
 # time, so every consumer (templates, OSC sequences, tmux, GNOME, previews)
 # resolves the exact same palette.
 #
@@ -2220,13 +2220,13 @@ sigmaos-menu-images \
 # Theme mode precedence: `mode` key, legacy `theme_type` key, a light.mode
 # file beside the colors.toml, background luminance auto-detect, dark.
 
-COLORS_FILE="$HOME/.local/state/omarchy/current/theme/colors.toml"
+COLORS_FILE="$HOME/.local/state/sigmaos/current/theme/colors.toml"
 OUTPUT=""
 QUERY_KEY=""
 QUERY_FALLBACK=""
 
 usage() {
-  echo "Usage: omarchy-theme-color [--file <colors.toml>] (--all | --raw | <key> [fallback])"
+  echo "Usage: sigmaos-theme-color [--file <colors.toml>] (--all | --raw | <key> [fallback])"
 }
 
 while (( $# > 0 )); do
@@ -2360,12 +2360,12 @@ parse_colors_file() {
     # decimals, and bare words. Rejections are announced so a third-party theme
     # doesn't lose a key silently and leave a raw {{ placeholder }} behind.
     if [[ ! $key =~ ^[abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-]+$ ]]; then
-      printf 'omarchy-theme-color: skipping key with unsupported characters\n' >&2
+      printf 'sigmaos-theme-color: skipping key with unsupported characters\n' >&2
       continue
     fi
 
     if [[ ! $value =~ ^[abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#(),._+/%\ -]*$ ]]; then
-      printf 'omarchy-theme-color: skipping %s: unsupported characters in value\n' "$key" >&2
+      printf 'sigmaos-theme-color: skipping %s: unsupported characters in value\n' "$key" >&2
       continue
     fi
 
@@ -2507,9 +2507,9 @@ fi
 printf '%s\n' "$value"
 #!/bin/bash
 
-# omarchy:summary=Generate a theme's colors.toml from its alacritty.toml palette
-# omarchy:args=<theme-dir>
-# omarchy:hidden=true
+# sigmaos:summary=Generate a theme's colors.toml from its alacritty.toml palette
+# sigmaos:args=<theme-dir>
+# sigmaos:hidden=true
 
 set -e
 
@@ -2518,7 +2518,7 @@ COLORS_OUTPUT="$THEME_SOURCE/colors.toml"
 ALACRITTY_FILE="$THEME_SOURCE/alacritty.toml"
 
 if [[ -z $THEME_SOURCE ]]; then
-  echo "Usage: omarchy-theme-colors-from-alacritty <theme-dir>" >&2
+  echo "Usage: sigmaos-theme-colors-from-alacritty <theme-dir>" >&2
   exit 1
 fi
 
@@ -2658,10 +2658,10 @@ color15 = "$color15"
 EOF
 #!/bin/bash
 
-# omarchy:summary=Show current theme
-# omarchy:examples=omarchy theme current
+# sigmaos:summary=Show current theme
+# sigmaos:examples=sigmaos theme current
 
-THEME_NAME_PATH="$HOME/.local/state/omarchy/current/theme.name"
+THEME_NAME_PATH="$HOME/.local/state/sigmaos/current/theme.name"
 
 if [[ -f $THEME_NAME_PATH ]]; then
   sed -E 's/(^|-)([a-z])/\1\u\2/g; s/-/ /g' "$THEME_NAME_PATH"
@@ -2670,33 +2670,33 @@ else
 fi
 #!/bin/bash
 
-# omarchy:summary=Print the directory holding a theme, preferring a user-installed copy
-# omarchy:args=<theme-name>
-# omarchy:examples=omarchy theme dir tokyo-night
+# sigmaos:summary=Print the directory holding a theme, preferring a user-installed copy
+# sigmaos:args=<theme-name>
+# sigmaos:examples=sigmaos theme dir tokyo-night
 
 theme="${1:-}"
 
 if [[ -z $theme ]]; then
-  echo "Usage: omarchy-theme-dir <theme-name>" >&2
+  echo "Usage: sigmaos-theme-dir <theme-name>" >&2
   exit 1
 fi
 
-if [[ -d $HOME/.config/omarchy/themes/$theme ]]; then
-  echo "$HOME/.config/omarchy/themes/$theme"
+if [[ -d $HOME/.config/sigmaos/themes/$theme ]]; then
+  echo "$HOME/.config/sigmaos/themes/$theme"
 else
-  echo "$OMARCHY_PATH/themes/$theme"
+  echo "$SIGMAOS_PATH/themes/$theme"
 fi
 #!/bin/bash
 
-# omarchy:summary=List the user-installed themes that came from a git clone
-# omarchy:examples=omarchy theme extras
+# sigmaos:summary=List the user-installed themes that came from a git clone
+# sigmaos:examples=sigmaos theme extras
 
 # Exits nonzero when there are none, so a caller can ask whether any exist
 # without reading the list. A symlinked theme is someone's working copy and a
 # `.git` file is a worktree pointing elsewhere; neither is ours to pull.
 status=1
 
-for theme in ~/.config/omarchy/themes/*; do
+for theme in ~/.config/sigmaos/themes/*; do
   [[ ! -L $theme && -d $theme/.git ]] || continue
   echo "$theme"
   status=0
@@ -2705,14 +2705,14 @@ done
 exit $status
 #!/bin/bash
 
-# omarchy:summary=Install a theme from a git repository
-# omarchy:args=[git-repo-url]
-# omarchy:examples=omarchy theme install https://github.com/example/omarchy-example-theme.git
-# omarchy:examples=omarchy theme install git@github.com:example/omarchy-example-theme.git
+# sigmaos:summary=Install a theme from a git repository
+# sigmaos:args=[git-repo-url]
+# sigmaos:examples=sigmaos theme install https://github.com/example/sigmaos-example-theme.git
+# sigmaos:examples=sigmaos theme install git@github.com:example/sigmaos-example-theme.git
 
 if [[ -z $1 ]]; then
-  echo -e "\e[32mSee https://omarchy.org/themes/\n\e[0m"
-  REPO_URL=$(gum input --placeholder="$(omarchy-i18n theme.repoPlaceholder)" --header="")
+  echo -e "\e[32mSee https://sigmaos.org/themes/\n\e[0m"
+  REPO_URL=$(gum input --placeholder="$(sigmaos-i18n theme.repoPlaceholder)" --header="")
 else
   REPO_URL="$1"
 fi
@@ -2722,27 +2722,27 @@ if [[ -z $REPO_URL ]]; then
 fi
 
 # Refuse a URL that names a git option or a transport helper before cloning. The
-# check is shared with omarchy-plugin-add and explains itself; a missing checker
+# check is shared with sigmaos-plugin-add and explains itself; a missing checker
 # leaves this non-zero, which refuses the URL rather than cloning it.
-omarchy-git-url-check "$REPO_URL" || exit 1
+sigmaos-git-url-check "$REPO_URL" || exit 1
 
-THEMES_DIR="$HOME/.config/omarchy/themes"
+THEMES_DIR="$HOME/.config/sigmaos/themes"
 
 # Strip user@host: prefix from scp-style SSH URLs so basename sees just the path.
 # git reads a URL as scp-style when a colon appears before any slash, so the path
-# after it need not hold one: `git@host:omarchy-blue-theme.git` is a repo in that
+# after it need not hold one: `git@host:sigmaos-blue-theme.git` is a repo in that
 # user's home, and leaving its prefix on names the theme after the whole URL.
 REPO_PATH="$REPO_URL"
 [[ $REPO_PATH != *"://"* && $REPO_PATH == *:* && ${REPO_PATH%%:*} != */* ]] && REPO_PATH="${REPO_PATH#*:}"
-THEME_NAME=$(basename -- "$REPO_PATH" .git | sed -E 's/^omarchy-//; s/-theme$//' | tr '[:upper:]' '[:lower:]')
+THEME_NAME=$(basename -- "$REPO_PATH" .git | sed -E 's/^sigmaos-//; s/-theme$//' | tr '[:upper:]' '[:lower:]')
 THEME_PATH="$THEMES_DIR/$THEME_NAME"
 
 # The name comes from the URL, is joined into a path that is about to be
-# removed, and then names a directory the rest of Omarchy passes around by
+# removed, and then names a directory the rest of SigmaOS passes around by
 # name: Appearance > Unlock builds a command line out of the one the picker
 # returned. So it is held to the characters a theme name needs rather than
 # screened for the harm of the day -- a repo called `..` would take
-# ~/.config/omarchy with it, and one called `a';'id` would carry its own
+# ~/.config/sigmaos with it, and one called `a';'id` would carry its own
 # command into that picker. The leading character is kept out of `.` and `-`,
 # which also covers `host:-s/foo.git` leaving basename with `.git`.
 # A bracket range follows the locale's collation, not ASCII: `[a-z]` takes in
@@ -2757,30 +2757,30 @@ if [[ -d $THEME_PATH ]]; then
   rm -rf "$THEME_PATH"
 fi
 
-# Clone the repo directly to ~/.config/omarchy/themes
+# Clone the repo directly to ~/.config/sigmaos/themes
 if ! git clone -- "$REPO_URL" "$THEME_PATH"; then
   echo "Error: Failed to clone theme repo."
   exit 1
 fi
 
-# Apply the new theme with omarchy-theme-set, which stages only the files an
+# Apply the new theme with sigmaos-theme-set, which stages only the files an
 # extra theme is allowed to contribute and names anything it dropped.
-omarchy-theme-set "$THEME_NAME"
+sigmaos-theme-set "$THEME_NAME"
 #!/bin/bash
 
-# omarchy:summary=List available themes
-# omarchy:examples=omarchy theme list | omarchy theme set "Tokyo Night"
+# sigmaos:summary=List available themes
+# sigmaos:examples=sigmaos theme list | sigmaos theme set "Tokyo Night"
 
 {
-  find ~/.config/omarchy/themes/ -mindepth 1 -maxdepth 1 \( -type d -o -type l \) -printf '%f\n'
-  find "$OMARCHY_PATH/themes/" -mindepth 1 -maxdepth 1 -type d -printf '%f\n'
+  find ~/.config/sigmaos/themes/ -mindepth 1 -maxdepth 1 \( -type d -o -type l \) -printf '%f\n'
+  find "$SIGMAOS_PATH/themes/" -mindepth 1 -maxdepth 1 -type d -printf '%f\n'
 } | sort -u | sed -E 's/(^|-)([a-z])/\1\u\2/g; s/-/ /g'
 #!/bin/bash
 
-# omarchy:summary=Print OSC sequences for an Omarchy color theme
-# omarchy:hidden=true
+# sigmaos:summary=Print OSC sequences for an SigmaOS color theme
+# sigmaos:hidden=true
 
-theme="${1:-$HOME/.local/state/omarchy/current/theme/colors.toml}"
+theme="${1:-$HOME/.local/state/sigmaos/current/theme/colors.toml}"
 
 [[ -f $theme ]] || exit 0
 
@@ -2788,7 +2788,7 @@ declare -A COLORS
 
 while IFS=$'\t' read -r key value; do
   COLORS[$key]="$value"
-done < <(omarchy-theme-color --file "$theme" --all)
+done < <(sigmaos-theme-color --file "$theme" --all)
 
 emit_osc() {
   local code="$1"
@@ -2810,27 +2810,27 @@ for i in {0..15}; do
 done
 #!/bin/bash
 
-# omarchy:summary=Refresh the current theme from its templates.
+# sigmaos:summary=Refresh the current theme from its templates.
 
-THEME_NAME_PATH="$HOME/.local/state/omarchy/current/theme.name"
+THEME_NAME_PATH="$HOME/.local/state/sigmaos/current/theme.name"
 
 # Installers and migrations refresh the theme and then read the app configs it
 # writes, so this waits for every retint rather than leaving some running.
 if [[ -f $THEME_NAME_PATH ]]; then
-  OMARCHY_THEME_WAIT=1 OMARCHY_THEME_SKIP_BACKGROUND=1 omarchy-theme-set "$(cat $THEME_NAME_PATH)"
+  SIGMAOS_THEME_WAIT=1 SIGMAOS_THEME_SKIP_BACKGROUND=1 sigmaos-theme-set "$(cat $THEME_NAME_PATH)"
 fi
 #!/bin/bash
 
-# omarchy:summary=Remove a user-installed theme
-# omarchy:args=[theme-name]
-# omarchy:examples=omarchy theme remove "Tokyo Night"
+# sigmaos:summary=Remove a user-installed theme
+# sigmaos:args=[theme-name]
+# sigmaos:examples=sigmaos theme remove "Tokyo Night"
 
 if [[ -z $1 ]]; then
-  mapfile -t extra_themes < <(find ~/.config/omarchy/themes -mindepth 1 -maxdepth 1 -type d ! -xtype l -printf '%f\n')
+  mapfile -t extra_themes < <(find ~/.config/sigmaos/themes -mindepth 1 -maxdepth 1 -type d ! -xtype l -printf '%f\n')
 
   if (( ${#extra_themes[@]} > 0 )); then
     mapfile -t extra_themes < <(printf '%s\n' "${extra_themes[@]}" | sort)
-    THEME_NAME=$(sigmaos-menu-select "$(omarchy-i18n theme.removeExtraTitle)" "${extra_themes[@]}" -- --width 520 --maxheight 520)
+    THEME_NAME=$(sigmaos-menu-select "$(sigmaos-i18n theme.removeExtraTitle)" "${extra_themes[@]}" -- --width 520 --maxheight 520)
   else
     echo "No extra themes installed."
     exit 1
@@ -2839,7 +2839,7 @@ else
   THEME_NAME="$1"
 fi
 
-THEMES_DIR="$HOME/.config/omarchy/themes"
+THEMES_DIR="$HOME/.config/sigmaos/themes"
 THEME_PATH="$THEMES_DIR/$THEME_NAME"
 
 # Ensure a theme was set, and that the name cannot climb out of THEMES_DIR
@@ -2856,37 +2856,37 @@ fi
 
 # Now remove the theme directory for THEME_NAME
 rm -rf "$THEME_PATH"
-omarchy-notification-send "$(omarchy-i18n theme.removed)" "$THEME_NAME" || true
+sigmaos-notification-send "$(sigmaos-i18n theme.removed)" "$THEME_NAME" || true
 echo "Removed $THEME_NAME"
 #!/bin/bash
 
-# omarchy:summary=Apply an Omarchy theme
-# omarchy:args=<theme-name>
-# omarchy:examples=omarchy theme list | omarchy theme set "Tokyo Night"
+# sigmaos:summary=Apply an SigmaOS theme
+# sigmaos:args=<theme-name>
+# sigmaos:examples=sigmaos theme list | sigmaos theme set "Tokyo Night"
 
 if [[ -z $1 ]]; then
-  echo "Usage: omarchy-theme-set <theme-name>"
+  echo "Usage: sigmaos-theme-set <theme-name>"
   exit 1
 fi
 
-CURRENT_THEME_PATH="$HOME/.local/state/omarchy/current/theme"
-CURRENT_THEME_NAME_PATH="$HOME/.local/state/omarchy/current/theme.name"
-NEXT_THEME_PATH="$HOME/.local/state/omarchy/current/next-theme"
-CURRENT_BACKGROUND_LINK="$HOME/.local/state/omarchy/current/background"
-THEME_BACKGROUND_STATE_PATH="$HOME/.local/state/omarchy/theme-backgrounds"
-BACKGROUND_TRANSITION_CACHE="$HOME/.cache/omarchy/background-transitions"
-THEME_SET_LOCK="${XDG_RUNTIME_DIR:-/tmp}/omarchy-theme-set.lock"
-THEME_SET_LOG="$HOME/.local/state/omarchy/theme-set.log"
-THEME_RETINT_LOCK="${XDG_RUNTIME_DIR:-/tmp}/omarchy-theme-set-retint.lock"
-THEME_GENERATION_PATH="$HOME/.local/state/omarchy/current/theme.generation"
-USER_THEMES_PATH="$HOME/.config/omarchy/themes"
-OMARCHY_THEMES_PATH="$OMARCHY_PATH/themes"
+CURRENT_THEME_PATH="$HOME/.local/state/sigmaos/current/theme"
+CURRENT_THEME_NAME_PATH="$HOME/.local/state/sigmaos/current/theme.name"
+NEXT_THEME_PATH="$HOME/.local/state/sigmaos/current/next-theme"
+CURRENT_BACKGROUND_LINK="$HOME/.local/state/sigmaos/current/background"
+THEME_BACKGROUND_STATE_PATH="$HOME/.local/state/sigmaos/theme-backgrounds"
+BACKGROUND_TRANSITION_CACHE="$HOME/.cache/sigmaos/background-transitions"
+THEME_SET_LOCK="${XDG_RUNTIME_DIR:-/tmp}/sigmaos-theme-set.lock"
+THEME_SET_LOG="$HOME/.local/state/sigmaos/theme-set.log"
+THEME_RETINT_LOCK="${XDG_RUNTIME_DIR:-/tmp}/sigmaos-theme-set-retint.lock"
+THEME_GENERATION_PATH="$HOME/.local/state/sigmaos/current/theme.generation"
+USER_THEMES_PATH="$HOME/.config/sigmaos/themes"
+SIGMAOS_THEMES_PATH="$SIGMAOS_PATH/themes"
 
 # What a theme installed from a git repo may not ship, because these run code.
 # Hyprland requires a theme's hyprland.lua and gum_env.lua at login and Neovim
 # loads its neovim.lua at startup, so no .lua from such a theme is staged at all.
 # Each terminal config names the program the terminal launches, and vscode.json
-# names an extension omarchy-theme-set-vscode installs, a VS Code extension being
+# names an extension sigmaos-theme-set-vscode installs, a VS Code extension being
 # arbitrary JavaScript. Everything else a theme ships is colour and is kept.
 #
 # Adding a template for another terminal, or for another editor that loads Lua,
@@ -2897,7 +2897,7 @@ IGNORED_THEME_FILES=()
 
 FAILED_THEME_COMMANDS=()
 
-# Each command is an Omarchy command on the PATH this one already has, so it
+# Each command is an SigmaOS command on the PATH this one already has, so it
 # runs directly rather than through a login shell that rereads the profile.
 # A background command would otherwise get /dev/null as stdin, and the browser
 # policy asks for a sudo password on stdin when it is a terminal.
@@ -2926,20 +2926,20 @@ report_failed_theme_commands() {
 
   echo "Theme retint failed: ${FAILED_THEME_COMMANDS[*]}" >&2
   if [[ $detached == "detached" ]]; then
-    omarchy-notification-send -u normal "$(omarchy-i18n theme.notAppliedEverywhere)" \
-      "$(omarchy-i18n theme.commandsFailed "${FAILED_THEME_COMMANDS[*]}" "$THEME_SET_LOG")" >/dev/null 2>&1 || true
+    sigmaos-notification-send -u normal "$(sigmaos-i18n theme.notAppliedEverywhere)" \
+      "$(sigmaos-i18n theme.commandsFailed "${FAILED_THEME_COMMANDS[*]}" "$THEME_SET_LOG")" >/dev/null 2>&1 || true
   fi
 }
 
 shell_ipc() {
-  timeout 2 omarchy-shell "$@" >/dev/null 2>&1
+  timeout 2 sigmaos-shell "$@" >/dev/null 2>&1
 }
 
 # Wait, at most three seconds, while a shell call answers <pending>.
 wait_for_theme_intro() {
   local pending="$1" deadline=$((SECONDS + 3))
   shift
-  while (( SECONDS < deadline )) && [[ $(omarchy-shell shell "$@" 2>/dev/null) == "$pending" ]]; do
+  while (( SECONDS < deadline )) && [[ $(sigmaos-shell shell "$@" 2>/dev/null) == "$pending" ]]; do
     sleep 0.02
   done
 }
@@ -3012,7 +3012,7 @@ choose_theme_background() {
 
   CHOSEN_THEME_BACKGROUND=""
   mapfile -d '' -t backgrounds < <(
-    find -L "$HOME/.config/omarchy/backgrounds/$THEME_NAME/" "$theme_path/backgrounds/" -maxdepth 1 -type f \
+    find -L "$HOME/.config/sigmaos/backgrounds/$THEME_NAME/" "$theme_path/backgrounds/" -maxdepth 1 -type f \
       \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.gif' -o -iname '*.bmp' -o -iname '*.webp' \
          -o -iname '*.mp4' -o -iname '*.m4v' -o -iname '*.mov' -o -iname '*.webm' -o -iname '*.mkv' -o -iname '*.avi' \) \
       -print0 2>/dev/null | sort -z

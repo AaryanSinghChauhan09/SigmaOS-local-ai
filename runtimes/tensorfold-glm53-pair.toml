@@ -4,11 +4,11 @@
 # rendezvous through NCCL_COMM_ID over the ConnectX-7 cable and all-gather over RoCE on both rails. Their startup
 # fingerprints compare the serve arguments, so rank 1 gets exactly rank 0's (no [pair] worker command). Settings are
 # MiaAI-Lab's config.sh defaults.
-image = "ghcr.io/omacom/omarchy-local-ai/tensorfold-glm53@sha256:9dc2390963742a04d43196692ed80529e9ecca919fbc5160fd85f62597845b8b"
+image = "ghcr.io/omacom/sigmaos-local-ai/tensorfold-glm53@sha256:9dc2390963742a04d43196692ed80529e9ecca919fbc5160fd85f62597845b8b"
 tier = "third-party"
 review = "reviews/tensorfold-glm53-9dc239096374.toml"
 port = 8888
-command = ["tensorfold-native", "serve", "--no-update-check", "--chat-template", "/opt/omarchy/chat_template.jinja"]
+command = ["tensorfold-native", "serve", "--no-update-check", "--chat-template", "/opt/sigmaos/chat_template.jinja"]
 listen = { host = "--host", port = "--port" }
 health = { probe = ["curl", "-fsS", "--max-time", "4", "http://127.0.0.1:@PORT@/health"] }
 run = { devices = ["cdi-nvidia", "infiniband"], memlock = "unlimited", network = "fabric", shm_size_gib = 16 }
@@ -36,7 +36,7 @@ HOME = "/state"
 HF_HUB_OFFLINE = "1"
 TENSORFOLD_NO_LIVE = "1"
 # What the engine leaves free once loaded: MiaAI-Lab's served pair runs 9.5 (its default is 12, which a head running
-# the Omarchy desktop can't spare beside the weights and one window).
+# the SigmaOS desktop can't spare beside the weights and one window).
 TENSORFOLD_MEMORY_RESERVE_GIB = "9.5"
 TENSORFOLD_PREFILL_SHARE = "0.68"
 TF_CUDA_DEVICE = "0"

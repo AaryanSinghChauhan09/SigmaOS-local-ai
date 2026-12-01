@@ -1,7 +1,7 @@
 # SGLang, as LMSYS publishes it for Inkling 2 Mini (lmsysorg/sglang:inkling-2-mini, pinned by its arm64
 # digest), with no changes: the build Thinking Machines' model card and SGLang's cookbook name, which carries
 # Inkling's looped layers, its NVFP4 and MXFP8 experts, the DSpark drafter and the FlashAttention-4 kernels
-# for the GB10. Configured by `sglang.launch_server` arguments. It takes its key only as --api-key, so Omarchy
+# for the GB10. Configured by `sglang.launch_server` arguments. It takes its key only as --api-key, so SigmaOS
 # substitutes it inside the container from the Podman secret; the key never reaches the unit file but is
 # visible in the process list. The root is read-only, so HOME and the JIT caches go to the tmpfs, and every
 # start compiles them again (about four minutes in all).

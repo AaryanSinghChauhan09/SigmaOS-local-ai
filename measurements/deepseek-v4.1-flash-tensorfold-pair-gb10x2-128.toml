@@ -1,6 +1,6 @@
 recipe = "deepseek-v4.1-flash-tensorfold-pair"
 measured_at = "2026-11-19"
-image = "ghcr.io/omacom/omarchy-local-ai/tensorfold-dsv41@sha256:5692a64c30086d58e95c4738b2c03a3fa9786a19f7f63905912347029b01b636"
+image = "ghcr.io/omacom/sigmaos-local-ai/tensorfold-dsv41@sha256:5692a64c30086d58e95c4738b2c03a3fa9786a19f7f63905912347029b01b636"
 ctx = 1048576
 load_seconds = 36.9
 fileset = "41f0fcd498a66ef8"
@@ -11,7 +11,7 @@ platform = "aarch64-gb10"
 gpu = "nvidia-gb10-pair"
 ram_class = 128
 system = "NVIDIA NVIDIA_DGX_Spark"
-kernel = "7.3.0-58-omarchy"
+kernel = "7.3.0-58-sigmaos"
 cpu = "Cortex-X925 + Cortex-A725"
 gpu_driver = "615.78.08"
 

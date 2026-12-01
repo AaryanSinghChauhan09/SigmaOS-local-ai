@@ -12,7 +12,7 @@ platform = "x86"
 gpu = "amd-strix-halo"
 ram_class = 192
 system = "HP HP ZBook Ultra G3a 16 inch Mobile Workstation PC"
-kernel = "7.2.15-2-omarchy"
+kernel = "7.2.15-2-sigmaos"
 cpu = "AMD Ryzen AI Max+ PRO 495 w/ Radeon 8065S"
 
 [memory]

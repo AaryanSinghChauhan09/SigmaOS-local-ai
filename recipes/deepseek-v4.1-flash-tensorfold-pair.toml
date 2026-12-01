@@ -33,7 +33,7 @@ dest = "engram"
 
 # Rank 0 holds 102.3 GiB of weights, 3.5 of them the DSpark drafter's, and with its KV pool, CUDA graphs and workspaces
 # 105 GiB once loaded at the full 1M window (the compressed KV pool is about 0.9 GiB a rank per million positions). Next
-# to the Omarchy desktop, with the kernel's free-memory watermark at its GB10 setting, that leaves the head about 6 GiB
+# to the SigmaOS desktop, with the kernel's free-memory watermark at its GB10 setting, that leaves the head about 6 GiB
 # available, and a 135K-token prompt didn't take it lower.
 [[variant]]
 ctx = 1048576
