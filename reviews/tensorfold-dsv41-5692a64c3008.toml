@@ -1,5 +1,5 @@
-image = "ghcr.io/omacom/omarchy-local-ai/tensorfold-dsv41@sha256:5692a64c30086d58e95c4738b2c03a3fa9786a19f7f63905912347029b01b636"
-publisher = "Omacom (built from omacom/tensorfold-dsv41-image: BertholomusAI's TensorFold fork with MiaAI-Lab's DeepSeek-V4.1-Flash pair recipe)"
+image = "ghcr.io/AaryanSinghChauhan09/sigmaos-local-ai/tensorfold-dsv41@sha256:5692a64c30086d58e95c4738b2c03a3fa9786a19f7f63905912347029b01b636"
+publisher = "AaryanSinghChauhan09 (built from AaryanSinghChauhan09/tensorfold-dsv41-image: BertholomusAI's TensorFold fork with MiaAI-Lab's DeepSeek-V4.1-Flash pair recipe)"
 reviewer = "Claude Code for David Heinemeier Hansson"
 date = "2026-11-09"
 version = "TensorFold fork deepseek-v41-zig fbbc9713 (tensorfold-native 1.0.2) with 53 recipe patches at MiaAI-Lab c7f2b85; inputs tools 59402086; kernel kit abe07c7d"

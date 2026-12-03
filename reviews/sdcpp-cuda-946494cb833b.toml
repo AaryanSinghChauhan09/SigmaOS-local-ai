@@ -1,5 +1,5 @@
-image = "ghcr.io/omacom/omarchy-local-ai/sdcpp-cuda@sha256:946494cb833b513f10916867779f2f3833b37b8eb5bc7f68a5fb486e64777274"
-publisher = "Omacom (built from images/sdcpp-cuda by this repository's workflow: leejet/stable-diffusion.cpp 532d2c15 with two patches open upstream)"
+image = "ghcr.io/AaryanSinghChauhan09/sigmaos-local-ai/sdcpp-cuda@sha256:946494cb833b513f10916867779f2f3833b37b8eb5bc7f68a5fb486e64777274"
+publisher = "AaryanSinghChauhan09 (built from images/sdcpp-cuda by this repository's workflow: leejet/stable-diffusion.cpp 532d2c15 with two patches open upstream)"
 reviewer = "Claude Code for David Heinemeier Hansson"
 date = "2026-11-20"
 version = "stable-diffusion.cpp 532d2c15c430a785a712b2d94281f04e733008a4 + patches 0001 (API key from SD_API_KEY or --api-key-file) and 0002 (stop on SIGINT/SIGTERM), built with CUDA 13.4.3 for compute capability 12.1"

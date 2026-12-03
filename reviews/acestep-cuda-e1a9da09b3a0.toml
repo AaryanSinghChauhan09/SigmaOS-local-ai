@@ -1,9 +1,9 @@
-image = "ghcr.io/omacom/omarchy-local-ai/acestep-cuda@sha256:e1a9da09b3a031afdaf89764d48e9e51d250d5a15b4596e63ffcf3edd66e758b"
-publisher = "Omacom (built from images/acestep-cuda: ServeurpersoCom/acestep.cpp 973517be with two patches)"
+image = "ghcr.io/AaryanSinghChauhan09/sigmaos-local-ai/acestep-cuda@sha256:e1a9da09b3a031afdaf89764d48e9e51d250d5a15b4596e63ffcf3edd66e758b"
+publisher = "AaryanSinghChauhan09 (built from images/acestep-cuda: ServeurpersoCom/acestep.cpp 973517be with two patches)"
 reviewer = "Claude Code for David Heinemeier Hansson"
 date = "2026-11-20"
 version = "acestep.cpp 973517be024ff8b6bbd50e0adc9e308ab2ed71b3 + patches 0001 (API key from ACE_API_KEY or --api-key-file) and 0002 (weights reach the GPU through ordinary memory), built with CUDA 13.4.3 for compute capability 12.1"
-source = "open (MIT), https://github.com/ServeurpersoCom/acestep.cpp; image recipe images/acestep-cuda in https://github.com/omacom/omarchy-local-ai"
+source = "open (MIT), https://github.com/ServeurpersoCom/acestep.cpp; image recipe images/acestep-cuda in https://github.com/AaryanSinghChauhan09/sigmaos-local-ai"
 license_url = "https://raw.githubusercontent.com/ServeurpersoCom/acestep.cpp/973517be024ff8b6bbd50e0adc9e308ab2ed71b3/LICENSE"
 license_sha256 = "43e5610846745c687f675badd848d769c8af0a671604efe45cb1466517fd3ddb"
 checked = [

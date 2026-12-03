@@ -1,14 +1,14 @@
 # TensorFold (Apache-2.0) with Mia's AI Lab Bolt backend (MIT) for Nemotron 3.5 Bolt on NVIDIA's
-# GB10-class GPUs, built from images/tensorfold-nemotron-bolt (omacom/tensorfold-nemotron-bolt at 578415f) on
+# GB10-class GPUs, built from images/tensorfold-nemotron-bolt (AaryanSinghChauhan09/tensorfold-nemotron-bolt at 578415f) on
 # TensorFold eea9dc9 and nvcr.io/nvidia/pytorch:26.07-py3. Configured by `tensorfold-native serve`
 # arguments, with the model directory bare and the key in TENSORFOLD_API_KEY.
 # libbolt reads the drafter's directory from BOLT_DRAFT; its other BOLT_* switches keep their defaults.
-# Published by Omacom from omacom/tensorfold-nemotron-bolt, whose Bolt uploads the checkpoint
+# Published by AaryanSinghChauhan09 from AaryanSinghChauhan09/tensorfold-nemotron-bolt, whose Bolt uploads the checkpoint
 # through pinned memory: without it the driver's slow copies from unaligned mmap addresses
 # take the N1x's load from 45 seconds to 27 minutes. That fix is offered upstream. It also counts the
 # host's reclaimable memory as free when a sequence grows, which CUDA reports as used on these GPUs:
 # without it a 64 GB machine refused every request past 4,096 tokens once the page cache had filled.
-image = "ghcr.io/omacom/omarchy-local-ai/tensorfold-nemotron-bolt@sha256:cae70d9ade0dd6f762d86b1fe5cb84e8a66cbb881d886a96b76bf89e81f3bc3a"
+image = "ghcr.io/AaryanSinghChauhan09/sigmaos-local-ai/tensorfold-nemotron-bolt@sha256:cae70d9ade0dd6f762d86b1fe5cb84e8a66cbb881d886a96b76bf89e81f3bc3a"
 tier = "third-party"
 review = "reviews/tensorfold-bolt-cae70d9ade0d.toml"
 port = 8888

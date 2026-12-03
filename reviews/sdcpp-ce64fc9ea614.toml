@@ -1,5 +1,5 @@
-image = "ghcr.io/omacom/omarchy-local-ai/sdcpp@sha256:ce64fc9ea6144680161dd5c6355c2bfb3e33822d829b50b7338ba86cad4063b4"
-publisher = "Omacom (built from images/sdcpp by this repository's workflow: leejet/stable-diffusion.cpp 532d2c15 with two patches open upstream)"
+image = "ghcr.io/AaryanSinghChauhan09/sigmaos-local-ai/sdcpp@sha256:ce64fc9ea6144680161dd5c6355c2bfb3e33822d829b50b7338ba86cad4063b4"
+publisher = "AaryanSinghChauhan09 (built from images/sdcpp by this repository's workflow: leejet/stable-diffusion.cpp 532d2c15 with two patches open upstream)"
 reviewer = "Claude Code for David Heinemeier Hansson"
 date = "2026-11-20"
 version = "stable-diffusion.cpp 532d2c15c430a785a712b2d94281f04e733008a4 + patches 0001 (API key from SD_API_KEY or --api-key-file) and 0002 (stop on SIGINT/SIGTERM)"

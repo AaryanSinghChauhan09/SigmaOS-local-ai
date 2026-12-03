@@ -1,10 +1,10 @@
-image = "ghcr.io/omacom/omarchy-local-ai/tensorfold-nemotron-bolt@sha256:cae70d9ade0dd6f762d86b1fe5cb84e8a66cbb881d886a96b76bf89e81f3bc3a"
-publisher = "Omacom (built from omacom/tensorfold-nemotron-bolt, a fork of MiaAI-Lab/Nemotron-3.5-Bolt-TensorFold-DGX-Spark)"
+image = "ghcr.io/AaryanSinghChauhan09/sigmaos-local-ai/tensorfold-nemotron-bolt@sha256:cae70d9ade0dd6f762d86b1fe5cb84e8a66cbb881d886a96b76bf89e81f3bc3a"
+publisher = "AaryanSinghChauhan09 (built from AaryanSinghChauhan09/tensorfold-nemotron-bolt, a fork of MiaAI-Lab/Nemotron-3.5-Bolt-TensorFold-DGX-Spark)"
 reviewer = "Claude Code for David Heinemeier Hansson"
 date = "2026-11-09"
 version = "TensorFold 1.1.6 (eea9dc9c) with Bolt at 578415f"
 source = "open"
-license_url = "https://raw.githubusercontent.com/omacom/tensorfold-nemotron-bolt/578415f81ef0b1ac40e51b19449b78c0f64bae35/LICENSE"
+license_url = "https://raw.githubusercontent.com/AaryanSinghChauhan09/tensorfold-nemotron-bolt/578415f81ef0b1ac40e51b19449b78c0f64bae35/LICENSE"
 license_sha256 = "6d45bbbae33dfa976372075a870091cfb308f27f60ae200cfbd09b7ffb538e48"
 checked = [
   "license: the recipe kit is MIT; TensorFold, built from source at eea9dc9c, is Apache-2.0; xgrammar and dlpack Apache-2.0; FFmpeg decoders LGPL; their texts ship in /opt/tensorfold/share/doc/tensorfold",
