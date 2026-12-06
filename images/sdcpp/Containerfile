@@ -33,7 +33,7 @@ RUN pacman -Syu --noconfirm --needed vulkan-icd-loader vulkan-radeon vulkan-inte
 COPY --from=build /build/bin/sd-server /usr/bin/sd-server
 COPY --from=build /licenses /usr/share/licenses/stable-diffusion.cpp
 COPY patches/ /usr/share/doc/stable-diffusion.cpp/patches/
-LABEL org.opencontainers.image.source="https://github.com/omacom/omarchy-local-ai"
+LABEL org.opencontainers.image.source="https://github.com/AaryanSinghChauhan09/SigmaOS-local-ai"
 LABEL org.opencontainers.image.description="stable-diffusion.cpp's sd-server, built with Vulkan for sigmaos-local-ai"
 LABEL org.opencontainers.image.licenses="MIT"
 EXPOSE 1234

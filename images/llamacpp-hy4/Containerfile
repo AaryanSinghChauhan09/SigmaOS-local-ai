@@ -68,7 +68,7 @@ ENV GGML_SCHED_BATCH_HOST_INPUTS=0 \
     GGML_CUDA_SPARK_MMVQ_2W=1 \
     GGML_CUDA_MOE_CONCURRENT=1 \
     GGML_CUDA_FA_576_WHOLE_TILES=0
-LABEL org.opencontainers.image.source="https://github.com/omacom/omarchy-local-ai"
+LABEL org.opencontainers.image.source="https://github.com/AaryanSinghChauhan09/SigmaOS-local-ai"
 LABEL org.opencontainers.image.description="llama.cpp's llama-server with AngelSlim's Hy4-flash patch, built with CUDA for sigmaos-local-ai"
 LABEL org.opencontainers.image.licenses="MIT"
 EXPOSE 8080

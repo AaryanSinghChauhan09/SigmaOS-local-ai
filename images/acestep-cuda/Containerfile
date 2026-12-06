@@ -52,7 +52,7 @@ RUN ldconfig
 COPY --from=build /build/ace-server /usr/bin/ace-server
 COPY --from=build /licenses /usr/share/licenses/acestep.cpp
 COPY patches/ /usr/share/doc/acestep.cpp/patches/
-LABEL org.opencontainers.image.source="https://github.com/omacom/omarchy-local-ai"
+LABEL org.opencontainers.image.source="https://github.com/AaryanSinghChauhan09/SigmaOS-local-ai"
 LABEL org.opencontainers.image.description="acestep.cpp's ace-server, built with CUDA for sigmaos-local-ai"
 LABEL org.opencontainers.image.licenses="MIT"
 EXPOSE 8085

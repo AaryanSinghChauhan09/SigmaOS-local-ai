@@ -1,6 +1,6 @@
 """Local models for SigmaOS agents: recipes from the packaged catalog, run as Podman Quadlet units.
 
-The catalog (omacom/omarchy-local-ai) chooses what runs: recipes, runtime definitions and the
+The catalog (AaryanSinghChauhan09/SigmaOS-local-ai) chooses what runs: recipes, runtime definitions and the
 per-machine recommendation in best.toml. This module owns the boundary every choice runs inside:
 an internal network with no egress, a read-only root, dropped capabilities, allowlisted devices
 and limits, the key as a Podman secret, typed unit generation, and post-start checks that the

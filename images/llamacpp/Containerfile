@@ -1,5 +1,5 @@
 # llama.cpp's llama-server, built with Vulkan for AMD and Intel GPUs, as
-# runtimes/llamacpp.toml runs it, published as ghcr.io/omacom/omarchy-local-ai/llamacpp.
+# runtimes/llamacpp.toml runs it, published as ghcr.io/AaryanSinghChauhan09/SigmaOS-local-ai/llamacpp.
 # Built from ggml-org/llama.cpp at a pinned commit with no patches. Everything
 # is from Arch Linux's packages at the pinned base: upstream's own image is
 # Ubuntu, whose older Mesa runs Arc at half the speed. The README's "Build a
@@ -36,7 +36,7 @@ RUN pacman -Syu --noconfirm --needed vulkan-icd-loader vulkan-radeon vulkan-inte
 COPY --from=build /out/usr/bin/ /usr/bin/
 COPY --from=build /out/usr/lib/ /usr/lib/
 COPY --from=build /licenses /usr/share/licenses/llama.cpp
-LABEL org.opencontainers.image.source="https://github.com/omacom/omarchy-local-ai"
+LABEL org.opencontainers.image.source="https://github.com/AaryanSinghChauhan09/SigmaOS-local-ai"
 LABEL org.opencontainers.image.description="llama.cpp's llama-server, built with Vulkan for sigmaos-local-ai"
 LABEL org.opencontainers.image.licenses="MIT"
 EXPOSE 8080

@@ -115,6 +115,6 @@ ENV TF_FLASHNEXT_CHUNK_SOLO=3072
 ENV TENSORFOLD_MEMORY_RESERVE_GIB=9
 LABEL org.opencontainers.image.title="tensorfold" \
       org.opencontainers.image.version="${TF_VERSION}" \
-      org.opencontainers.image.source="https://github.com/omacom/omarchy-local-ai" \
+      org.opencontainers.image.source="https://github.com/AaryanSinghChauhan09/SigmaOS-local-ai" \
       org.opencontainers.image.licenses="Apache-2.0 AND MIT AND BSD-3-Clause AND IJG AND Zlib AND LicenseRef-NVIDIA-CUDA-EULA" \
       org.opencontainers.image.description="TensorFold ${TF_VERSION} native server (upstream signed release) for sigmaos-local-ai"
