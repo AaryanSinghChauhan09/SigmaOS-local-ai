@@ -1,6 +1,6 @@
 # Inkling 2 Small across two DGX Sparks: oracle9i88/inkling2-exl3 (0xSero's Inkling-2 overlay for exllamav3, with
 # the two-Spark server) on exllamav3 v1.6.6, as runtimes/inkling2-exl3-pair.toml runs it, published as
-# ghcr.io/aaryansinghchauhan09/SigmaOS-local-ai/inkling2-exl3. Both at pinned commits, with the engine's own patch and overlay and
+# ghcr.io/aaryansinghchauhan09/sigmaos-local-ai/inkling2-exl3. Both at pinned commits, with the engine's own patch and overlay and
 # one change of ours. Built on NVIDIA's PyTorch container, which the extension is built against. The server checks no
 # key, so on the rank that serves the API, Caddy answers on the engine's port, refuses any request without the key in
 # I2_API_KEY and streams the rest to the server over a Unix socket in the container's own /tmp: a paired model shares
