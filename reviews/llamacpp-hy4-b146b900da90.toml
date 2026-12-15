@@ -1,4 +1,4 @@
-image = "ghcr.io/AaryanSinghChauhan09/sigmaos-local-ai/llamacpp-hy4@sha256:b146b900da90ef4311660df4286e779e5c18acb0a0d2ee792c378d941c34860e"
+image = "ghcr.io/aaryansinghchauhan09/sigmaos-local-ai/llamacpp-hy4@sha256:b146b900da90ef4311660df4286e779e5c18acb0a0d2ee792c378d941c34860e"
 publisher = "AaryanSinghChauhan09 (published by .github/workflows/images.yml as llamacpp-hy4:2cbca389-20 from images/llamacpp-hy4: ggml-org/llama.cpp 2cbca389 with AngelSlim's hy4-flash-spark.patch)"
 reviewer = "Claude Code for David Heinemeier Hansson"
 date = "2026-11-22"
