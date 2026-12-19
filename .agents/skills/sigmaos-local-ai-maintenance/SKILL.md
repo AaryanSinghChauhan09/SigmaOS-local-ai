@@ -1,6 +1,6 @@
 ---
 name: sigmaos-local-ai-maintenance
-description: Maintain SigmaOS-local-ai (sigmaos): Maintain SigmaOS-local-ai implementation, tests, security, and SigmaOS fleet parity.
+description: "Maintain SigmaOS-local-ai (sigmaos): Maintain SigmaOS-local-ai implementation, tests, security, and SigmaOS fleet parity."
 ---
 
 # SigmaOS-local-ai Maintenance & Parity Skill
