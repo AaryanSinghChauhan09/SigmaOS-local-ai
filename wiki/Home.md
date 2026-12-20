@@ -1,6 +1,6 @@
 # SigmaOS-local-ai
 
-SigmaOS -local-ai component.
+> Forked from [AaryanSinghChauhan09/SigmaOS-local-ai](https://github.com/AaryanSinghChauhan09/SigmaOS-local-ai) (MIT). See `SIGMAOS_FORK.md`.
 
 ## Overview
 
