@@ -8,7 +8,7 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 
 - **Component:** SigmaOS-local-ai
 - **Description:** > Forked from [AaryanSinghChauhan09/SigmaOS-local-ai](https://github.com/AaryanSinghChauhan09/SigmaOS-local-ai) (MIT). See `SIGMAOS_FORK.md`
-- **Implementation:** Rust crate — 1 source file(s), ~56 LOC + shell tool(s): `sigmaos-local-ai`
+- **Implementation:** Rust — 1 source file(s), ~56 LOC + 2 shell script(s), ~1822 LOC + shell tool(s): `sigmaos-local-ai`
 - **Language:** rust · **Maturity:** unknown
 - **Tests:** `tests/` present · **CI workflows:** 3
 - **Last commit:** docs: fix broken See-Also links to nonexistent repos (2026-12-21)
