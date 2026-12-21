@@ -3,7 +3,7 @@ name = "sigmaos-local-ai"
 version = "0.1.0"
 edition = "2021"
 license = "GPL-3.0-or-later"
-description = "SigmaOS component: SigmaOS-local-ai"
+description = "SigmaOS local-AI engine for running LLMs locally"
 [[bin]]
 name = "sigmaos-local-ai"
 path = "src/main.rs"
