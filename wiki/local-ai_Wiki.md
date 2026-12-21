@@ -1,6 +1,6 @@
 # SigmaOS-local-ai Component Wiki
 
-SigmaOS SigmaOS-local-ai component
+SigmaOS local-AI engine for running LLMs locally
 
 ## Overview
 
