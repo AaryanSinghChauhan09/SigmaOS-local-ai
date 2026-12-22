@@ -6,7 +6,7 @@ SigmaOS local-AI engine for running LLMs locally
 
 SigmaOS-local-ai is a SigmaOS component. **Kind:** component · **Category:** sigmaos
 
-**Provides:** (none declared)
+**Provides:** `sigmaos-local-ai`
 
 **Depends on:** (none)
 
