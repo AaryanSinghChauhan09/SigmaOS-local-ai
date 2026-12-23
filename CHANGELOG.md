@@ -22,6 +22,7 @@
 
 ### Changed
 
+- Drop the DeepSeek V4.1 Flash pair recipe: its quant mirror left the Hub (2026-12-23, `ec05e94`)
 - standardize to GPL-3.0-or-later (2026-11-30, `61fdaaa`)
 - tools-sigmaos v2.1: dual manifest dep parsing + check command (2026-11-24, `96f304b`)
 - Upgrade tools-sigmaos.sh to v2 with interconnect commands (2026-11-24, `1edaee2`)
