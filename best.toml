@@ -43,12 +43,11 @@ ram_class = 64
 recipes = ["nemotron-3.5-bolt-tensorfold", "qwen3.8-27b-tensorfold"]
 
 # Two DGX Sparks cabled through their ConnectX-7 ports: the pair's own class, tried before either Spark's own.
-# DeepSeek V4.1 Flash decodes nearly twice as fast as GLM-5.3 Flash, leads it at coding and holds 1M tokens;
-# GLM-5.3, which reads prompts faster and needs 13 GiB less on each Spark, is for a pair DeepSeek doesn't fit.
+# GLM-5.3 Flash is the pair's recipe: it reads prompts fast and needs less memory per Spark.
 [[class]]
 gpu = "nvidia-gb10-pair"
 ram_class = 128
-recipes = ["deepseek-v4.1-flash-tensorfold-pair", "glm-5.3-flash-tensorfold-pair"]
+recipes = ["glm-5.3-flash-tensorfold-pair"]
 
 # On an Arc B390 a mixture-of-experts model generates at 45 tokens a second and a dense 27B at 5.
 [[class]]
