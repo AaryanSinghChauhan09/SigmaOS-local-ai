@@ -1,5 +1,5 @@
 [component]
-name = "local-ai"
+name = "SigmaOS-local-ai"
 description = "SigmaOS local-AI engine for running LLMs locally"
 id = "sigmaos-local-ai"
 kind = "component"
