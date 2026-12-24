@@ -7,12 +7,12 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 ## Current working status
 
 - **Component:** SigmaOS-local-ai
-- **Description:** SigmaOS local-AI engine for running LLMs locally
+- **Description:** Local-AI engine for running LLMs locally
 - **Implementation:** Rust — 1 source file(s), ~56 LOC + 2 shell script(s), ~1822 LOC + shell tool(s): `sigmaos-local-ai`
 - **Language:** rust · **Maturity:** Implemented
 - **Tests:** `tests/` present · **CI workflows:** 3
 - **Last commit:** chore(manifest): sync contract fields, test evidence, language (2026-12-23)
-- **Working tree:** clean
+- **Working tree:** 4 uncommitted change(s)
 
 ## Connection status
 
